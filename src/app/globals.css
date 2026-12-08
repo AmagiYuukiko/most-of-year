@@ -74,9 +74,42 @@
   }
 }
 
+@keyframes santa-sleigh-flight {
+  0% {
+    transform: translate3d(-26vw, 8px, 0) rotate(-2deg);
+    opacity: 0;
+  }
+  8% {
+    opacity: 0.92;
+  }
+  30% {
+    transform: translate3d(20vw, -8px, 0) rotate(1deg);
+  }
+  60% {
+    transform: translate3d(62vw, 6px, 0) rotate(-1.5deg);
+  }
+  92% {
+    opacity: 0.92;
+  }
+  100% {
+    transform: translate3d(112vw, -10px, 0) rotate(1deg);
+    opacity: 0;
+  }
+}
+
+.animate-sleigh-flight {
+  animation: santa-sleigh-flight 34s linear infinite;
+  will-change: transform, opacity;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
+  }
+  .animate-sleigh-flight {
+    animation: none !important;
+    transform: translate3d(calc(100vw - 260px), 0, 0) !important;
+    opacity: 0.85 !important;
   }
 }

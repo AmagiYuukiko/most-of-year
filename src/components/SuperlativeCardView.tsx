@@ -23,6 +23,7 @@ import {
 import type { ThemeVisualSpec } from '@/lib/themes';
 import { renderPixelatedDataUrl } from '@/lib/storage/image-utils';
 import { EntityIcon } from './EntityIcon';
+import { CardSnowCap } from './ChristmasArtwork';
 
 const PIXELATE_CACHE = new Map<string, string>();
 const MAX_PIXELATE_CACHE = 24;
@@ -40,6 +41,8 @@ interface SuperlativeCardViewProps {
   compact?: boolean;
   /** 当前卡是否实际跨两列渲染（用于在单列视图下避免强行横排） */
   isSpanningTwoCols?: boolean;
+  /** 圣诞初雪季节模式：在卡片顶部覆一层自然积雪 */
+  snowCap?: boolean;
   index?: number;
   totalCount?: number;
   onEdit?: () => void;
@@ -68,6 +71,7 @@ export const SuperlativeCardView = memo(function SuperlativeCardView({
   spotlight = false,
   compact = false,
   isSpanningTwoCols,
+  snowCap = false,
   index = 0,
   totalCount = 1,
   onEdit,
@@ -171,15 +175,24 @@ export const SuperlativeCardView = memo(function SuperlativeCardView({
         'group relative flex flex-col transition-all duration-200 overflow-hidden',
         !exportMode ? 'cursor-pointer active:scale-[0.99] hover:-translate-y-0.5' : '',
         isCompactNarrow
-          ? 'p-2.5'
+          ? snowCap
+            ? 'px-2.5 pb-2.5 pt-5'
+            : 'p-2.5'
           : theme.id === 'polaroid-scrapbook'
-            ? 'p-3 sm:p-4 pb-4'
-            : 'p-3.5 sm:p-4.5',
-        spotlight ? 'p-6 sm:p-8' : '',
+            ? snowCap
+              ? 'px-3 sm:px-4 pb-4 pt-6 sm:pt-7'
+              : 'p-3 sm:p-4 pb-4'
+            : snowCap
+              ? 'px-3.5 sm:px-4.5 pb-3.5 sm:pb-4.5 pt-6 sm:pt-7'
+              : 'p-3.5 sm:p-4.5',
+        spotlight ? (snowCap ? 'px-6 sm:px-8 pb-6 sm:pb-8 pt-9 sm:pt-10' : 'p-6 sm:p-8') : '',
       ].join(' ')}
     >
+      {/* 圣诞初雪卡片顶部自然积雪帽 */}
+      {snowCap && <CardSnowCap seed={card.id} theme={theme} />}
+
       {/* 拍立得手账顶部的复古纸胶带 */}
-      {theme.stampStyle === 'tape' && isFilled && (
+      {theme.stampStyle === 'tape' && isFilled && !snowCap && (
         <div
           aria-hidden="true"
           className="scrapbook-tape pointer-events-none absolute -top-1.5 left-1/2 h-4 w-16 -translate-x-1/2 -rotate-2 rounded-[2px] opacity-90"

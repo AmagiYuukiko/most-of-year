@@ -26,6 +26,7 @@ import { ExportStudioModal } from './ExportStudioModal';
 import { SideWorkspace } from './SideWorkspace';
 import { OnboardingGate } from './OnboardingGate';
 import { ChristmasSnowOverlay } from './ChristmasSnowOverlay';
+import { ChristmasTreeGiftsScene } from './ChristmasArtwork';
 
 const MOOD_FILTERS: Array<{ id: MoodCategory | 'all'; label: string }> = [
   { id: 'all', label: '全部维度' },
@@ -268,7 +269,7 @@ export function YearMostApp() {
                   style={{ color: theme.accentColor }}
                 />
                 <span className="truncate sm:whitespace-normal">
-                  点刊头可改标题与署名 · 点卡片可联网搜封面或传图 · 侧边「榜单栏」可随时切换游戏/动漫/影视等 9 套专榜
+                  点刊头可改标题与署名 · 点卡片可联网搜封面或传图 · 侧边「榜单栏」可随时切换 9 套私藏分榜
                 </span>
               </div>
               <button
@@ -380,12 +381,20 @@ export function YearMostApp() {
             theme={theme}
             localImages={localImages}
             mobileCols={mobileCols}
+            snowCap={seasonalTheme === 'christmas-snow'}
             onEditCard={setActiveCardId}
             onCycleSize={cycleCardSize}
             onReorder={reorderCards}
             onMoveStep={moveCardStep}
             onOpenRuleBuilder={() => setRuleBuilderOpen(true)}
           />
+
+          {/* 圣诞初雪底部圣诞树与礼物盒温馨景致 */}
+          {seasonalTheme === 'christmas-snow' && (
+            <div className="mt-10 -mb-6">
+              <ChristmasTreeGiftsScene theme={theme} />
+            </div>
+          )}
 
           <footer
             style={{

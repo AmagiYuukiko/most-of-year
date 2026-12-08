@@ -272,14 +272,14 @@ describe('DECK_CATEGORY_LABELS', () => {
   });
 
   test('分类文案与任务约定一致', () => {
-    expect(DECK_CATEGORY_LABELS.general.label).toBe('综合与红黑榜');
-    expect(DECK_CATEGORY_LABELS.awards.label).toBe('垂类颁奖专榜');
+    expect(DECK_CATEGORY_LABELS.general.label).toBe('综合与红黑小本本');
+    expect(DECK_CATEGORY_LABELS.awards.label).toBe('私藏爱好分榜');
     expect(DECK_CATEGORY_LABELS.awards.desc).toContain('游戏');
     expect(DECK_CATEGORY_LABELS.awards.desc).toContain('动漫');
     expect(DECK_CATEGORY_LABELS.awards.desc).toContain('影视');
     expect(DECK_CATEGORY_LABELS.awards.desc).toContain('音乐');
     expect(DECK_CATEGORY_LABELS.awards.desc).toContain('阅读');
-    expect(DECK_CATEGORY_LABELS.express.label).toBe('速填与全能合集');
+    expect(DECK_CATEGORY_LABELS.express.label).toBe('速写与精神食粮');
   });
 });
 
@@ -400,14 +400,14 @@ describe('PRESET_DECKS', () => {
     expect(moods).toContain('beloved');
     expect(moods).toContain('spicy');
     expect(moods).toContain('bittersweet');
-    expect(prompts).toContain('2026 年度最佳游戏');
-    expect(prompts).toContain('2026 最杀时间电子榨菜');
-    expect(prompts).toContain('2026 最佳联机开黑游戏');
-    expect(prompts).toContain('2026 最过誉 / 高开低走游戏');
-    expect(prompts).toContain('2026 最受苦 / 破防名场面');
+    expect(prompts).toContain('2026 今年最封神的本命游戏');
+    expect(prompts).toContain('2026 最杀时间的电子榨菜');
+    expect(prompts).toContain('2026 和朋友开黑最快乐的游戏');
+    expect(prompts).toContain('2026 最过誉 / 高开低走的游戏');
+    expect(prompts).toContain('2026 最受苦 / 差点摔手柄的瞬间');
   });
 
-  test('anime-awards：10 张动漫专榜，含霸权 / 神回 / 意难平', () => {
+  test('anime-awards：10 张追番私榜，含本命 / 神回 / 意难平', () => {
     const deck = findDeck('anime-awards');
     const entityTypes = deck.cards.map((card) => card.entityType);
     const moods = deck.cards.map((card) => card.mood);
@@ -420,14 +420,14 @@ describe('PRESET_DECKS', () => {
     expect(moods).toContain('bittersweet');
     expect(moods).toContain('discovery');
     expect(moods).toContain('spicy');
-    expect(prompts).toContain('2026 年度霸权 / 最爱动画');
-    expect(prompts).toContain('2026 最佳剧情 / 神回动画');
-    expect(prompts).toContain('2026 最意难平动画');
-    expect(prompts).toContain('2026 最相见恨晚补番');
-    expect(prompts).toContain('2026 最过誉 / 高开低走番');
+    expect(prompts).toContain('2026 今年最爱的本命动画');
+    expect(prompts).toContain('2026 有年度神回的剧情番');
+    expect(prompts).toContain('2026 最让我意难平的动画');
+    expect(prompts).toContain('2026 最相见恨晚的补番');
+    expect(prompts).toContain('2026 最过誉 / 高开低走的番');
   });
 
-  test('cinema-awards：10 张影视专榜，覆盖最佳与最烂两端', () => {
+  test('cinema-awards：10 张观影私榜，覆盖最佳与最烂两端', () => {
     const deck = findDeck('cinema-awards');
     const entityTypes = deck.cards.map((card) => card.entityType);
     const moods = deck.cards.map((card) => card.mood);
@@ -439,14 +439,14 @@ describe('PRESET_DECKS', () => {
     expect(moods).toContain('beloved');
     expect(moods).toContain('spicy');
     expect(moods).toContain('discovery');
-    expect(prompts).toContain('2026 年度最佳电影');
-    expect(prompts).toContain('2026 最催泪 / 破防影视');
-    expect(prompts).toContain('2026 最烧脑 / 反转神作');
-    expect(prompts).toContain('2026 最浪费时间烂片');
-    expect(prompts).toContain('2026 年度最难忘台词');
+    expect(prompts).toContain('2026 今年最难忘的电影');
+    expect(prompts).toContain('2026 最催泪 / 看破防的片子');
+    expect(prompts).toContain('2026 最烧脑 / 反转最绝的作品');
+    expect(prompts).toContain('2026 最浪费时间的烂片');
+    expect(prompts).toContain('2026 今年最忘不掉的一句台词');
   });
 
-  test('music-awards：9 张音乐专榜，含歌手 / 播客 / 歌词', () => {
+  test('music-awards：9 张听歌私榜，含歌手 / 播客 / 歌词', () => {
     const deck = findDeck('music-awards');
     const entityTypes = deck.cards.map((card) => card.entityType);
     const moods = deck.cards.map((card) => card.mood);
@@ -462,14 +462,14 @@ describe('PRESET_DECKS', () => {
     expect(moods).toContain('bittersweet');
     expect(moods).toContain('lifestyle');
     expect(moods).toContain('spicy');
-    expect(prompts).toContain('2026 年度单曲循环王');
-    expect(prompts).toContain('2026 年度最爱歌手 / 乐队');
-    expect(prompts).toContain('2026 深夜最 emo 的歌');
-    expect(prompts).toContain('2026 最爱听的播客');
-    expect(prompts).toContain('2026 年度最触动歌词');
+    expect(prompts).toContain('2026 今年单曲循环最多次的歌');
+    expect(prompts).toContain('2026 今年耳机里常驻的歌手 / 乐队');
+    expect(prompts).toContain('2026 深夜最 emo 的一首歌');
+    expect(prompts).toContain('2026 今年听得最多的播客');
+    expect(prompts).toContain('2026 今年最戳心的一句歌词');
   });
 
-  test('reading-awards：8 张阅读专榜，含书籍 / 摘录 / 阅读角落', () => {
+  test('reading-awards：8 张阅读私榜，含书籍 / 摘录 / 阅读角落', () => {
     const deck = findDeck('reading-awards');
     const entityTypes = deck.cards.map((card) => card.entityType);
     const moods = deck.cards.map((card) => card.mood);
@@ -483,11 +483,11 @@ describe('PRESET_DECKS', () => {
     expect(moods).toContain('discovery');
     expect(moods).toContain('bittersweet');
     expect(moods).toContain('spicy');
-    expect(prompts).toContain('2026 年度最佳书籍');
-    expect(prompts).toContain('2026 最改变认知的书');
-    expect(prompts).toContain('2026 最意难平 / 后劲最大的书');
-    expect(prompts).toContain('2026 年度最喜欢的一句摘录');
-    expect(prompts).toContain('2026 最喜欢的阅读角落');
+    expect(prompts).toContain('2026 今年最舍不得读完的书');
+    expect(prompts).toContain('2026 最刷新我认知的一本书');
+    expect(prompts).toContain('2026 后劲最大 / 最意难平的书');
+    expect(prompts).toContain('2026 今年最喜欢的一句书摘');
+    expect(prompts).toContain('2026 最喜欢看书的角落');
   });
 
   test('两组 express 榜单保持速填与全能的原始定位', () => {
@@ -676,7 +676,7 @@ describe('createBoardFromDeck', () => {
 
     expect(board.year).toBe(2026);
     expect(board.deckId).toBe('classic-2026');
-    expect(board.boardTitle).toBe('2026 · 年度全景综合榜');
+    expect(board.boardTitle).toBe('2026 · 这一年的私藏清单');
     expect(board.cards).toHaveLength(12);
     expect(board.cards.map((card) => card.order)).toEqual(
       Array.from({ length: 12 }, (_, index) => index),

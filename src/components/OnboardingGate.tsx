@@ -19,6 +19,11 @@ import {
 import type { ThemeVisualSpec } from '@/lib/themes';
 import { EntityIcon } from './EntityIcon';
 import { SeasonalMastheadDecor } from './SeasonalMastheadDecor';
+import {
+  CardSnowCap,
+  ChristmasTreeGiftsScene,
+  SantaSleighArt,
+} from './ChristmasArtwork';
 
 interface OnboardingGateProps {
   year: number;
@@ -171,8 +176,15 @@ export function OnboardingGate({
             borderColor: theme.borderColor,
             boxShadow: theme.cardShadow,
           }}
-          className="rounded-3xl border p-5 sm:p-7 space-y-4"
+          className={[
+            'relative overflow-hidden rounded-3xl border p-5 sm:p-7 space-y-4',
+            seasonalTheme === 'christmas-snow' ? 'pt-7 sm:pt-8' : '',
+          ].join(' ')}
         >
+          {seasonalTheme === 'christmas-snow' && (
+            <CardSnowCap seed="onboarding-hero" theme={theme} />
+          )}
+
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex flex-wrap items-center gap-2">
               <span
@@ -208,24 +220,31 @@ export function OnboardingGate({
               </p>
             </div>
 
-            <div className="md:col-span-5">
-              <label className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold">
-                <UserRound className="h-3.5 w-3.5" style={{ color: theme.accentColor }} />
-                <span>这本特刊的署名（选填）</span>
-              </label>
-              <input
-                type="text"
-                value={authorName}
-                onChange={(e) => setAuthorName(e.target.value)}
-                placeholder="输入你的名字或昵称，如 Saki"
-                maxLength={24}
-                style={{
-                  backgroundColor: theme.surfaceAltBg,
-                  borderColor: theme.borderColor,
-                  color: theme.pageText,
-                }}
-                className="w-full rounded-2xl border px-3.5 py-2.5 text-sm font-medium outline-none focus:ring-2 focus:ring-[#C65336]/30"
-              />
+            <div className="md:col-span-5 space-y-2">
+              {seasonalTheme === 'christmas-snow' && (
+                <div className="hidden md:flex justify-end -mt-2 -mb-1">
+                  <SantaSleighArt theme={theme} className="w-44 h-auto opacity-90" />
+                </div>
+              )}
+              <div>
+                <label className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold">
+                  <UserRound className="h-3.5 w-3.5" style={{ color: theme.accentColor }} />
+                  <span>这本特刊的署名（选填）</span>
+                </label>
+                <input
+                  type="text"
+                  value={authorName}
+                  onChange={(e) => setAuthorName(e.target.value)}
+                  placeholder="输入你的名字或昵称，如 小悠"
+                  maxLength={24}
+                  style={{
+                    backgroundColor: theme.surfaceAltBg,
+                    borderColor: theme.borderColor,
+                    color: theme.pageText,
+                  }}
+                  className="w-full rounded-2xl border px-3.5 py-2.5 text-sm font-medium outline-none focus:ring-2 focus:ring-[#C65336]/30"
+                />
+              </div>
             </div>
           </div>
         </section>
@@ -236,9 +255,9 @@ export function OnboardingGate({
             {(
               [
                 ['all', `全部榜单 (${orderedDecks.length})`],
-                ['general', '01-02 综合与红黑'],
-                ['awards', '03-07 游戏·动漫·影视·音乐·阅读'],
-                ['express', '08-09 速填与合集'],
+                ['general', '01-02 综合与红黑小本本'],
+                ['awards', '03-07 游戏·追番·观影·音乐·书单'],
+                ['express', '08-09 速写与精神食粮'],
               ] as Array<[DeckCategory | 'all', string]>
             ).map(([cat, label]) => {
               const active = categoryFilter === cat;
@@ -379,6 +398,12 @@ export function OnboardingGate({
             </div>
           ))}
         </section>
+
+        {seasonalTheme === 'christmas-snow' && (
+          <div className="pt-2">
+            <ChristmasTreeGiftsScene theme={theme} compact />
+          </div>
+        )}
       </main>
 
       {/* 底部固定开始操作栏（桌面/手机端始终一触即达） */}

@@ -35,6 +35,7 @@ interface BentoBoardProps {
   theme: ThemeVisualSpec;
   localImages: Record<string, string>;
   mobileCols: 1 | 2;
+  snowCap?: boolean;
   onEditCard: (id: string) => void;
   onCycleSize: (id: string) => void;
   onReorder: (activeId: string, overId: string) => void;
@@ -49,6 +50,7 @@ function SortableMasonryItem({
   localImages,
   compact,
   isSpanningTwoCols,
+  snowCap,
   index,
   totalCount,
   pos,
@@ -63,6 +65,7 @@ function SortableMasonryItem({
   localImages: Record<string, string>;
   compact: boolean;
   isSpanningTwoCols: boolean;
+  snowCap: boolean;
   index: number;
   totalCount: number;
   pos?: { x: number; y: number; width: number };
@@ -115,6 +118,7 @@ function SortableMasonryItem({
         localImages={localImages}
         compact={compact}
         isSpanningTwoCols={isSpanningTwoCols}
+        snowCap={snowCap}
         index={index}
         totalCount={totalCount}
         onEdit={onEdit}
@@ -132,6 +136,7 @@ export function BentoBoard({
   theme,
   localImages,
   mobileCols,
+  snowCap = false,
   onEditCard,
   onCycleSize,
   onReorder,
@@ -332,6 +337,7 @@ export function BentoBoard({
                 localImages={localImages}
                 compact={isCompactMobileTwoCol}
                 isSpanningTwoCols={pos ? pos.span === 2 : card.size === 'wide' && cols >= 2}
+                snowCap={snowCap}
                 index={index}
                 totalCount={cards.length}
                 pos={pos}

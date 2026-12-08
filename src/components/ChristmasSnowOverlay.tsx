@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from 'react';
 import type { ThemeVisualSpec } from '@/lib/themes';
+import { SantaSleighArt } from './ChristmasArtwork';
 
 interface SnowFlake {
   x: number;
@@ -182,10 +183,22 @@ export function ChristmasSnowOverlay({
         style={{
           background: theme.isDark
             ? 'linear-gradient(180deg, rgba(229, 185, 116, 0.08) 0%, rgba(162, 188, 212, 0.04) 24%, transparent 55%)'
-            : 'linear-gradient(180deg, rgba(188, 204, 214, 0.24) 0%, rgba(212, 163, 89, 0.06) 24%, transparent 52%)',
+            : 'linear-gradient(180deg, rgba(188, 204, 214, 0.28) 0%, rgba(212, 163, 89, 0.06) 24%, transparent 52%)',
         }}
         className="pointer-events-none fixed inset-x-0 top-0 h-64 z-10"
       />
+      {/* 圣诞老人驾驯鹿雪橇悠然掠过顶部天际（随页面顶区定位，向下阅读卡片时不遮挡正文） */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-14 sm:top-16 z-20 overflow-hidden h-28"
+      >
+        <div className="animate-sleigh-flight inline-block">
+          <SantaSleighArt
+            theme={theme}
+            className="w-44 sm:w-64 h-auto drop-shadow-[0_4px_10px_rgba(64,45,24,0.12)]"
+          />
+        </div>
+      </div>
       <canvas
         ref={canvasRef}
         aria-hidden="true"

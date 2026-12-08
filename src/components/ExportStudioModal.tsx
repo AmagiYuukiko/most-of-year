@@ -22,6 +22,11 @@ import {
 } from '@/lib/layout/bento-masonry';
 import { SuperlativeCardView } from './SuperlativeCardView';
 import { SeasonalMastheadDecor } from './SeasonalMastheadDecor';
+import {
+  ChristmasTreeGiftsScene,
+  PosterWinterSnowOverlay,
+  SantaSleighArt,
+} from './ChristmasArtwork';
 
 type ExportLayout = 'vertical' | 'grid3' | 'landscape' | 'single';
 
@@ -66,6 +71,7 @@ function PosterBentoMasonry({
   cols,
   allowWideSpan,
   balanceBottom,
+  snowCap,
 }: {
   cards: SuperlativeCard[];
   year: number;
@@ -75,6 +81,7 @@ function PosterBentoMasonry({
   cols: number;
   allowWideSpan: boolean;
   balanceBottom: boolean;
+  snowCap: boolean;
 }) {
   const nodesRef = useRef<Map<string, HTMLDivElement>>(new Map());
   const roRef = useRef<ResizeObserver | null>(null);
@@ -192,6 +199,7 @@ function PosterBentoMasonry({
               theme={theme}
               localImages={localImages}
               exportMode
+              snowCap={snowCap}
               isSpanningTwoCols={pos ? pos.span === 2 : false}
             />
           </div>
@@ -282,6 +290,7 @@ export function ExportStudioModal({
     posterThemeId,
     onlyFilled,
     balanceBottom,
+    includeSeasonalDecor,
     showFooterSignature,
     spotlightCardId,
     board.cards.length,
@@ -597,7 +606,7 @@ export function ExportStudioModal({
                 </label>
               )}
               <label className="flex items-center justify-between gap-2 text-xs cursor-pointer">
-                <span>海报附带圣诞初雪刊头装饰</span>
+                <span>圣诞初雪季节版（积雪+雪橇+圣诞树）</span>
                 <input
                   type="checkbox"
                   checked={includeSeasonalDecor}
@@ -685,16 +694,21 @@ export function ExportStudioModal({
                     color: posterTheme.pageText,
                   }}
                   className={[
-                    'p-8',
+                    'relative overflow-hidden p-8',
                     posterTheme.isDark ? 'cinema-glow-bg' : 'paper-grain-bg',
                   ].join(' ')}
                 >
+                  {/* 圣诞季节版海报底纹飘雪与星芒 */}
+                  {includeSeasonalDecor && (
+                    <PosterWinterSnowOverlay theme={posterTheme} />
+                  )}
+
                   <header
                     style={{ borderColor: posterTheme.borderColor }}
-                    className="pb-6 mb-6 border-b flex items-end justify-between gap-4"
+                    className="relative z-10 pb-6 mb-6 border-b flex items-end justify-between gap-4"
                   >
-                    <div>
-                      <div className="flex flex-wrap items-center gap-2 font-mono-meta text-[11px] uppercase tracking-[0.2em] opacity-80">
+                    <div className="min-w-0 flex-1">
+                      <div className="flex flex-wrap items-center gap-2 font-mono-meta text-[11px] uppercase tracking-[0.2em] opacity-85">
                         <span className="inline-flex items-center gap-1.5">
                           <Sparkles
                             className="h-3.5 w-3.5"
@@ -718,41 +732,65 @@ export function ExportStudioModal({
                         </p>
                       )}
                     </div>
-                    {board.authorName && (
-                      <div className="text-right shrink-0">
-                        <span
-                          style={{ color: posterTheme.mutedText }}
-                          className="font-mono-meta block text-[10px] uppercase tracking-widest"
-                        >
-                          CURATED BY
-                        </span>
-                        <span className="font-editorial text-lg font-semibold">
-                          {board.authorName}
-                        </span>
-                      </div>
-                    )}
+
+                    <div className="flex flex-col items-end gap-2 shrink-0">
+                      {includeSeasonalDecor && (
+                        <SantaSleighArt
+                          theme={posterTheme}
+                          className={
+                            layout === 'single'
+                              ? 'w-32 h-auto opacity-95'
+                              : 'w-44 h-auto opacity-95'
+                          }
+                        />
+                      )}
+                      {board.authorName && (
+                        <div className="text-right">
+                          <span
+                            style={{ color: posterTheme.mutedText }}
+                            className="font-mono-meta block text-[10px] uppercase tracking-widest"
+                          >
+                            CURATED BY
+                          </span>
+                          <span className="font-editorial text-lg font-semibold">
+                            {board.authorName}
+                          </span>
+                        </div>
+                      )}
+                    </div>
                   </header>
 
-                  {layout === 'single' && activeSpotlightCard ? (
-                    <SuperlativeCardView
-                      card={activeSpotlightCard}
-                      year={board.year}
-                      theme={posterTheme}
-                      localImages={localImages}
-                      exportMode
-                      spotlight
-                    />
-                  ) : (
-                    <PosterBentoMasonry
-                      cards={cardsToRender}
-                      year={board.year}
-                      theme={posterTheme}
-                      localImages={localImages}
-                      innerWidth={innerPosterWidth}
-                      cols={activeLayoutSpec.cols}
-                      allowWideSpan={activeLayoutSpec.allowWideSpan}
-                      balanceBottom={balanceBottom}
-                    />
+                  <div className="relative z-10">
+                    {layout === 'single' && activeSpotlightCard ? (
+                      <SuperlativeCardView
+                        card={activeSpotlightCard}
+                        year={board.year}
+                        theme={posterTheme}
+                        localImages={localImages}
+                        exportMode
+                        spotlight
+                        snowCap={includeSeasonalDecor}
+                      />
+                    ) : (
+                      <PosterBentoMasonry
+                        cards={cardsToRender}
+                        year={board.year}
+                        theme={posterTheme}
+                        localImages={localImages}
+                        innerWidth={innerPosterWidth}
+                        cols={activeLayoutSpec.cols}
+                        allowWideSpan={activeLayoutSpec.allowWideSpan}
+                        balanceBottom={balanceBottom}
+                        snowCap={includeSeasonalDecor}
+                      />
+                    )}
+                  </div>
+
+                  {/* 圣诞季节版海报底部覆雪圣诞树与礼物盒 */}
+                  {includeSeasonalDecor && (
+                    <div className="relative z-10 mt-6 -mb-3">
+                      <ChristmasTreeGiftsScene theme={posterTheme} compact />
+                    </div>
                   )}
 
                   {showFooterSignature && (
@@ -761,9 +799,13 @@ export function ExportStudioModal({
                         borderColor: posterTheme.borderColor,
                         color: posterTheme.mutedText,
                       }}
-                      className="mt-8 pt-4 border-t flex items-center justify-between font-mono-meta text-[11px]"
+                      className="relative z-10 mt-5 pt-4 border-t flex items-center justify-between font-mono-meta text-[11px]"
                     >
-                      <span>MOST · 年度之最个人特刊</span>
+                      <span>
+                        {includeSeasonalDecor
+                          ? '❄ MOST · 年度之最圣诞初雪特刊'
+                          : 'MOST · 年度之最个人特刊'}
+                      </span>
                       <span>
                         {board.year} EDITION · {cardsToRender.length} ENTRIES
                       </span>
