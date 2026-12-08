@@ -168,7 +168,12 @@ export function OnboardingGate({
       </div>
 
       {/* 主体：1 屏极简两步仪式（署名 + 按顺序选榜单） */}
-      <main className="relative z-30 mx-auto w-full max-w-5xl flex-1 px-4 sm:px-6 pt-6 sm:pt-10 pb-28 sm:pb-14 space-y-7">
+      <main
+        className={[
+          'relative z-30 mx-auto w-full max-w-5xl flex-1 px-4 sm:px-6 pb-28 sm:pb-14 space-y-7',
+          seasonalTheme === 'christmas-snow' ? 'pt-12 sm:pt-10' : 'pt-6 sm:pt-10',
+        ].join(' ')}
+      >
         {/* 开篇刊头与署名区 */}
         <section
           style={{
@@ -177,8 +182,8 @@ export function OnboardingGate({
             boxShadow: theme.cardShadow,
           }}
           className={[
-            'relative overflow-hidden rounded-3xl border p-5 sm:p-7 space-y-4',
-            seasonalTheme === 'christmas-snow' ? 'pt-7 sm:pt-8' : '',
+            'relative overflow-visible rounded-3xl border p-5 sm:p-7 space-y-4',
+            seasonalTheme === 'christmas-snow' ? 'mt-5 pt-8 sm:pt-9' : '',
           ].join(' ')}
         >
           {seasonalTheme === 'christmas-snow' && (

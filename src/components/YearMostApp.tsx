@@ -27,6 +27,7 @@ import { SideWorkspace } from './SideWorkspace';
 import { OnboardingGate } from './OnboardingGate';
 import { ChristmasSnowOverlay } from './ChristmasSnowOverlay';
 import { ChristmasTreeGiftsScene } from './ChristmasArtwork';
+import { MobileNoticeModal } from './MobileNoticeModal';
 
 const MOOD_FILTERS: Array<{ id: MoodCategory | 'all'; label: string }> = [
   { id: 'all', label: '全部维度' },
@@ -83,7 +84,8 @@ export function YearMostApp() {
   const [exportStudioOpen, setExportStudioOpen] = useState(false);
   const [desktopSidebarCollapsed, setDesktopSidebarCollapsed] = useState(false);
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
-  const [mobileCols, setMobileCols] = useState<1 | 2>(2);
+  // 手机端默认单列杂志视图（图文舒展易读、按钮不拥挤），用户可随时切回双列总览
+  const [mobileCols, setMobileCols] = useState<1 | 2>(1);
 
   useEffect(() => {
     void hydrate();
@@ -156,10 +158,11 @@ export function YearMostApp() {
     );
   }
 
-  // 首次访问引导与自主选榜页（带圣诞初雪氛围）
+  // 首次访问引导与自主选榜页（带圣诞初雪氛围 + 移动端礼貌提示）
   if (needsOnboarding) {
     return (
       <>
+        <MobileNoticeModal theme={theme} />
         <ChristmasSnowOverlay
           enabled={seasonalTheme === 'christmas-snow'}
           theme={theme}
@@ -191,6 +194,9 @@ export function YearMostApp() {
         theme.isDark ? 'cinema-glow-bg' : 'paper-grain-bg',
       ].join(' ')}
     >
+      {/* 移动端首屏礼貌提示弹窗（仅小屏显示一次） */}
+      <MobileNoticeModal theme={theme} />
+
       {/* 全局圣诞初雪飘雪层（不挡交互） */}
       <ChristmasSnowOverlay
         enabled={seasonalTheme === 'christmas-snow'}
@@ -252,7 +258,12 @@ export function YearMostApp() {
           onReopenOnboarding={reopenOnboarding}
         />
 
-        <main className="flex-1 min-w-0 mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 pt-5 sm:pt-8 pb-28 md:pb-16">
+        <main
+          className={[
+            'flex-1 min-w-0 mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 pb-28 md:pb-16',
+            seasonalTheme === 'christmas-snow' ? 'pt-14 sm:pt-8' : 'pt-5 sm:pt-8',
+          ].join(' ')}
+        >
           {/* 单行可关闭全局极简引导条（不冗长、随未来演进也不碍眼） */}
           {!guideDismissed && (
             <div
@@ -324,7 +335,7 @@ export function YearMostApp() {
                           : theme.accentColor
                         : theme.borderColor,
                     }}
-                    className="inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3 sm:px-3.5 py-1.5 text-xs font-medium transition-all active:scale-95"
+                    className="inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3.5 py-2 sm:py-1.5 text-[13px] sm:text-xs font-medium transition-all active:scale-95"
                   >
                     {moodTone && (
                       <span
@@ -333,7 +344,7 @@ export function YearMostApp() {
                       />
                     )}
                     <span>{f.label}</span>
-                    <span className="font-mono-meta text-[10px] opacity-70">{count}</span>
+                    <span className="font-mono-meta text-[11px] sm:text-[10px] opacity-70">{count}</span>
                   </button>
                 );
               })}
@@ -355,9 +366,9 @@ export function YearMostApp() {
                     ? { backgroundColor: theme.accentSoft, color: theme.accentColor }
                     : { color: theme.mutedText }
                 }
-                className="flex h-7 w-7 items-center justify-center rounded-full"
+                className="flex h-8 w-8 items-center justify-center rounded-full"
               >
-                <LayoutList className="h-3.5 w-3.5" />
+                <LayoutList className="h-4 w-4" />
               </button>
               <button
                 type="button"
@@ -368,9 +379,9 @@ export function YearMostApp() {
                     ? { backgroundColor: theme.accentSoft, color: theme.accentColor }
                     : { color: theme.mutedText }
                 }
-                className="flex h-7 w-7 items-center justify-center rounded-full"
+                className="flex h-8 w-8 items-center justify-center rounded-full"
               >
-                <Columns2 className="h-3.5 w-3.5" />
+                <Columns2 className="h-4 w-4" />
               </button>
             </div>
           </div>

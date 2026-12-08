@@ -1,0 +1,229 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 260" fill="none">
+  <defs>
+    <!-- Soft painterly snow spherical gradients matching gouache bookplate style -->
+    <radialGradient id="snowBody" cx="38%" cy="30%" r="68%">
+      <stop offset="0%" stop-color="#FFFDF9" />
+      <stop offset="56%" stop-color="#F3F5F6" />
+      <stop offset="86%" stop-color="#D7E0E7" />
+      <stop offset="100%" stop-color="#BFCBD6" />
+    </radialGradient>
+    <radialGradient id="snowHead" cx="38%" cy="32%" r="65%">
+      <stop offset="0%" stop-color="#FFFDF9" />
+      <stop offset="60%" stop-color="#F5F6F5" />
+      <stop offset="90%" stop-color="#DBE3EA" />
+      <stop offset="100%" stop-color="#C6D2DC" />
+    </radialGradient>
+    <linearGradient id="hatGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#584E4B" />
+      <stop offset="55%" stop-color="#3E3634" />
+      <stop offset="100%" stop-color="#2B2422" />
+    </linearGradient>
+    <linearGradient id="scarfRed" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#C95240" />
+      <stop offset="60%" stop-color="#AE3B2E" />
+      <stop offset="100%" stop-color="#8B2B22" />
+    </linearGradient>
+    <linearGradient id="carrotGrad" x1="0%" y1="20%" x2="100%" y2="80%">
+      <stop offset="0%" stop-color="#E78944" />
+      <stop offset="65%" stop-color="#D36B2C" />
+      <stop offset="100%" stop-color="#A84A1B" />
+    </linearGradient>
+    <radialGradient id="lanternGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#FFF4C2" stop-opacity="0.95" />
+      <stop offset="45%" stop-color="#F1C267" stop-opacity="0.55" />
+      <stop offset="100%" stop-color="#E5A946" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="brassGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#E5BE70" />
+      <stop offset="60%" stop-color="#BD8C3E" />
+      <stop offset="100%" stop-color="#8C6226" />
+    </linearGradient>
+    <linearGradient id="hollyLeaf" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#618762" />
+      <stop offset="100%" stop-color="#38573E" />
+    </linearGradient>
+    <radialGradient id="cheekBlush" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#DF7C6E" stop-opacity="0.52" />
+      <stop offset="100%" stop-color="#DF7C6E" stop-opacity="0" />
+    </radialGradient>
+  </defs>
+
+  <!-- Soft snow-base ground shadow -->
+  <ellipse cx="108" cy="240" rx="58" ry="10" fill="#8C99A6" opacity="0.22" />
+
+  <!-- Left twig arm (waving warmly) -->
+  <g stroke="#5B3F2B" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M62 152 C44 146 31 136 22 124" stroke-width="5.2" />
+    <path d="M35 139 L24 145" stroke-width="3.2" />
+    <path d="M29 132 L27 118" stroke-width="3" />
+    <path d="M22 124 L14 123" stroke-width="2.6" />
+  </g>
+
+  <!-- Right twig arm holding a warm antique brass lantern -->
+  <g>
+    <g stroke="#5B3F2B" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M152 152 C170 148 182 142 191 134" stroke-width="5.2" />
+      <path d="M179 143 L190 147" stroke-width="3" />
+      <path d="M186 138 L196 130" stroke-width="2.6" />
+    </g>
+    <!-- Lantern soft warm halo -->
+    <circle cx="187" cy="171" r="27" fill="url(#lanternGlow)" />
+    <!-- Lantern handle & frame -->
+    <path d="M181 144 C181 137 193 137 193 144" stroke="#6E4E24" stroke-width="2.2" fill="none" />
+    <path d="M176 151 L198 151 L193 144 L181 144 Z" fill="url(#brassGrad)" stroke="#4E3929" stroke-width="1.6" stroke-linejoin="round" />
+    <rect x="178" y="151" width="18" height="25" rx="2.5" fill="#FFF3C6" stroke="#4E3929" stroke-width="1.6" />
+    <!-- Candle flame inside lantern -->
+    <path d="M187 167 C183 163 185 157 187 155 C189 157 191 163 187 167 Z" fill="#F29B38" />
+    <ellipse cx="187" cy="164" rx="2.2" ry="3.4" fill="#FFFBE0" />
+    <line x1="187" y1="151" x2="187" y2="176" stroke="#8C6226" stroke-width="1.2" opacity="0.65" />
+    <path d="M175 176 L199 176 L196 181 L178 181 Z" fill="url(#brassGrad)" stroke="#4E3929" stroke-width="1.6" stroke-linejoin="round" />
+  </g>
+
+  <!-- Lower plump snowball body -->
+  <path
+    d="M108 134 C146 134 170 160 168 194 C166 225 142 243 108 243 C74 243 50 225 48 194 C46 160 70 134 108 134 Z"
+    fill="url(#snowBody)"
+    stroke="#4E3929"
+    stroke-width="2.4"
+  />
+  <!-- Painterly soft crescent snow shading on right belly -->
+  <path
+    d="M148 156 C160 174 162 204 146 224 C135 236 116 240 100 239 C125 234 146 218 152 194 C156 179 153 166 148 156 Z"
+    fill="#B8C8D6"
+    opacity="0.4"
+  />
+  <!-- Little shadow tucked directly under scarf -->
+  <path
+    d="M72 138 Q108 152 144 138"
+    stroke="#9FB2C4"
+    stroke-width="6"
+    stroke-linecap="round"
+    opacity="0.32"
+  />
+
+  <!-- Three vintage charcoal coal buttons -->
+  <g stroke="#36281E" stroke-width="1.3">
+    <circle cx="108" cy="164" r="5" fill="#463E3C" />
+    <circle cx="106.5" cy="162.5" r="1.4" fill="#8E8480" stroke="none" />
+    <circle cx="109" cy="186" r="5.3" fill="#463E3C" />
+    <circle cx="107.4" cy="184.4" r="1.5" fill="#8E8480" stroke="none" />
+    <circle cx="108.5" cy="209" r="5.5" fill="#463E3C" />
+    <circle cx="106.8" cy="207.2" r="1.5" fill="#8E8480" stroke="none" />
+  </g>
+
+  <!-- Snowman head -->
+  <path
+    d="M108 64 C134 64 150 82 149 105 C148 128 132 143 108 143 C84 143 68 128 67 105 C66 82 82 64 108 64 Z"
+    fill="url(#snowHead)"
+    stroke="#4E3929"
+    stroke-width="2.4"
+  />
+  <!-- Rosy blush cheeks -->
+  <ellipse cx="86" cy="111" rx="9.5" ry="6.5" fill="url(#cheekBlush)" />
+  <ellipse cx="131" cy="111" rx="9.5" ry="6.5" fill="url(#cheekBlush)" />
+
+  <!-- Warm expressive eyes -->
+  <circle cx="94" cy="98" r="4.2" fill="#322823" />
+  <circle cx="92.8" cy="96.6" r="1.3" fill="#FFFDF8" />
+  <circle cx="122" cy="98" r="4.2" fill="#322823" />
+  <circle cx="120.8" cy="96.6" r="1.3" fill="#FFFDF8" />
+
+  <!-- Coal-pebble warm smile -->
+  <g fill="#3E322C">
+    <circle cx="93" cy="119" r="2.1" />
+    <circle cx="100" cy="123" r="2.2" />
+    <circle cx="108" cy="124.2" r="2.3" />
+    <circle cx="116" cy="123" r="2.2" />
+    <circle cx="123" cy="119" r="2.1" />
+  </g>
+
+  <!-- Painterly shaded carrot nose -->
+  <path
+    d="M107 102 C111 101 132 104 139 107 C132 111 112 113 107 111 C104 109 104 104 107 102 Z"
+    fill="url(#carrotGrad)"
+    stroke="#4E3929"
+    stroke-width="1.8"
+    stroke-linejoin="round"
+  />
+  <path d="M115 104.5 L114 109 M123 105.5 L122.5 109.5" stroke="#8C3D18" stroke-width="1.1" stroke-linecap="round" opacity="0.6" />
+
+  <!-- Knitted cranberry-red scarf with cream Nordic stripes & fluttering tail -->
+  <g>
+    <!-- Trailing scarf tail -->
+    <path
+      d="M126 135 C138 142 146 157 144 176 L124 179 C125 164 121 150 114 141 Z"
+      fill="url(#scarfRed)"
+      stroke="#4E3929"
+      stroke-width="2"
+      stroke-linejoin="round"
+    />
+    <!-- Cream knit stripes on scarf tail -->
+    <path d="M125 166 L143 163" stroke="#F4E6CA" stroke-width="3.2" stroke-linecap="round" />
+    <path d="M124 172 L143 169" stroke="#D8A74E" stroke-width="2" stroke-linecap="round" />
+    <!-- Scarf tassels -->
+    <g stroke="#F0DFC0" stroke-width="2.2" stroke-linecap="round">
+      <line x1="126" y1="179" x2="125" y2="187" />
+      <line x1="131" y1="178.5" x2="131" y2="187" />
+      <line x1="136.5" y1="178" x2="137" y2="186.5" />
+      <line x1="142" y1="177" x2="143" y2="185" />
+    </g>
+    <!-- Main neck wrap -->
+    <path
+      d="M70 128 C84 140 132 140 146 128 C149 133 148 143 143 147 C124 156 92 156 73 147 C68 143 67 133 70 128 Z"
+      fill="url(#scarfRed)"
+      stroke="#4E3929"
+      stroke-width="2.2"
+      stroke-linejoin="round"
+    />
+    <!-- Cream stitched accent along neck wrap -->
+    <path
+      d="M76 137 Q108 148 140 137"
+      stroke="#F4E6CA"
+      stroke-width="2.2"
+      stroke-dasharray="4 4"
+      stroke-linecap="round"
+      opacity="0.9"
+    />
+    <!-- Cozy scarf knot -->
+    <ellipse cx="122" cy="142" rx="11" ry="8.5" fill="#B63F31" stroke="#4E3929" stroke-width="2" />
+  </g>
+
+  <!-- Vintage tilted charcoal top hat with gold band, holly leaves & snow dusting -->
+  <g transform="rotate(-8 108 66)">
+    <!-- Hat crown -->
+    <path
+      d="M78 65 L83 22 C96 17 120 17 133 22 L138 65 Z"
+      fill="url(#hatGrad)"
+      stroke="#36281E"
+      stroke-width="2.2"
+      stroke-linejoin="round"
+    />
+    <!-- Soft snow puff resting on crown top -->
+    <path
+      d="M84 23 C94 15 112 14 128 20 C123 25 110 25 101 23 C93 26 86 26 84 23 Z"
+      fill="#FBF8F3"
+      stroke="#9EB0C0"
+      stroke-width="1"
+    />
+    <!-- Antique red-and-gold hat ribbon band -->
+    <path
+      d="M79 54 Q108 60 137 54 L138 63 Q108 69 78 63 Z"
+      fill="#B83E32"
+      stroke="#4E3929"
+      stroke-width="1.6"
+    />
+    <path d="M80 58.5 Q108 64 136 58.5" stroke="#E5BE70" stroke-width="1.8" />
+    <!-- Wide brim -->
+    <ellipse cx="108" cy="66" rx="46" ry="10.5" fill="url(#hatGrad)" stroke="#36281E" stroke-width="2.2" />
+    <!-- Holly leaves & cranberry berries tucked into hat band -->
+    <g transform="translate(120, 48)">
+      <path d="M0 10 C6 2 16 1 22 6 C17 10 15 14 12 16 C6 15 2 14 0 10 Z" fill="url(#hollyLeaf)" stroke="#36281E" stroke-width="1.4" />
+      <path d="M2 11 C-2 2 4 -5 10 -8 C11 -2 12 4 8 10 Z" fill="url(#hollyLeaf)" stroke="#36281E" stroke-width="1.4" />
+      <circle cx="2" cy="11" r="4" fill="#C23A30" stroke="#4E3929" stroke-width="1.2" />
+      <circle cx="8" cy="13" r="3.6" fill="#D24539" stroke="#4E3929" stroke-width="1.2" />
+      <circle cx="5" cy="7" r="3.2" fill="#B53229" stroke="#4E3929" stroke-width="1.2" />
+      <circle cx="1" cy="9.8" r="1.1" fill="#FDE8DC" />
+      <circle cx="7" cy="11.8" r="1" fill="#FDE8DC" />
+    </g>
+  </g>
+</svg>

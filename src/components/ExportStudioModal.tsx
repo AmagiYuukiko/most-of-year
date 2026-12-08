@@ -4,12 +4,16 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Check,
   Download,
+  Eye,
   FileJson,
   Loader2,
   Share2,
+  SlidersHorizontal,
   Sparkles,
   Upload,
   X,
+  ZoomIn,
+  ZoomOut,
 } from 'lucide-react';
 import { domToPng } from 'modern-screenshot';
 import type { AnnualBoard, SeasonalThemeId, SuperlativeCard, ThemeId } from '@/types/superlative';
@@ -149,7 +153,8 @@ function PosterBentoMasonry({
     }
   }, []);
 
-  const gap = 16;
+  // 圣诞初雪模式下为超出卡顶的厚积雪和顶部小礼盒/雪人留出充足的纵向留白
+  const gap = snowCap ? 44 : 18;
   const inputs = useMemo<MasonryInputItem[]>(
     () =>
       cards.map((c) => ({
@@ -168,15 +173,15 @@ function PosterBentoMasonry({
         gap,
         balanceBottom,
       }),
-    [balanceBottom, cols, innerWidth, inputs],
+    [balanceBottom, cols, gap, innerWidth, inputs],
   );
 
   return (
     <div
       style={{ height: `${Math.max(layout.totalHeight, 120)}px` }}
-      className="relative w-full"
+      className={['relative w-full', snowCap ? 'mt-9' : ''].join(' ')}
     >
-      {cards.map((card) => {
+      {cards.map((card, cardIdx) => {
         const pos = layout.items[card.id];
         return (
           <div
@@ -200,6 +205,7 @@ function PosterBentoMasonry({
               localImages={localImages}
               exportMode
               snowCap={snowCap}
+              index={cardIdx}
               isSpanningTwoCols={pos ? pos.span === 2 : false}
             />
           </div>
@@ -232,6 +238,8 @@ export function ExportStudioModal({
   const [exportSuccess, setExportSuccess] = useState(false);
   const [previewContainerWidth, setPreviewContainerWidth] = useState(760);
   const [posterMeasuredHeight, setPosterMeasuredHeight] = useState(900);
+  const [mobileTab, setMobileTab] = useState<'preview' | 'settings'>('preview');
+  const [mobileZoomed, setMobileZoomed] = useState(false);
 
   const previewViewportRef = useRef<HTMLDivElement | null>(null);
   const posterCaptureRef = useRef<HTMLDivElement | null>(null);
@@ -242,6 +250,8 @@ export function ExportStudioModal({
     if (open) {
       setPosterThemeId(board.theme);
       setIncludeSeasonalDecor(seasonalTheme === 'christmas-snow');
+      setMobileTab('preview');
+      setMobileZoomed(false);
     }
   }, [open, board.theme, seasonalTheme]);
 
@@ -318,7 +328,8 @@ export function ExportStudioModal({
 
   if (!open) return null;
 
-  const previewScale = Math.min(1, previewContainerWidth / activeLayoutSpec.width);
+  const fitScale = Math.min(1, previewContainerWidth / activeLayoutSpec.width);
+  const previewScale = mobileZoomed ? Math.min(1, Math.max(fitScale * 1.65, 0.78)) : fitScale;
   const scaledHeight = Math.ceil(posterMeasuredHeight * previewScale);
   const innerPosterWidth = activeLayoutSpec.width - POSTER_HORIZONTAL_PADDING;
 
@@ -462,26 +473,27 @@ export function ExportStudioModal({
         }}
         className="flex h-[94dvh] sm:h-[90dvh] w-full max-w-6xl flex-col rounded-t-3xl sm:rounded-3xl border shadow-2xl overflow-hidden"
       >
+        {/* 顶部标题栏 */}
         <div
           style={{ borderColor: uiTheme.borderColor }}
-          className="flex items-center justify-between gap-3 border-b px-5 py-3.5"
+          className="flex items-center justify-between gap-3 border-b px-4 sm:px-5 py-3 sm:py-3.5 shrink-0"
         >
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-2.5 min-w-0">
             <span
               style={{
                 backgroundColor: uiTheme.accentSoft,
                 color: uiTheme.accentColor,
               }}
-              className="flex h-9 w-9 items-center justify-center rounded-xl"
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl"
             >
               <Share2 className="h-4 w-4" />
             </span>
-            <div>
-              <h2 className="font-editorial text-base sm:text-lg font-bold">
+            <div className="min-w-0">
+              <h2 className="font-editorial text-base sm:text-lg font-bold truncate">
                 年度海报导出工坊
               </h2>
-              <p style={{ color: uiTheme.mutedText }} className="text-[11px]">
-                有机瀑布流排版 · 固定高清版宽 {activeLayoutSpec.width}px（2× 出图）
+              <p style={{ color: uiTheme.mutedText }} className="text-[11px] truncate">
+                {activeLayoutSpec.label} · {posterTheme.shortName} · {activeLayoutSpec.width}px（2× 出图）
               </p>
             </div>
           </div>
@@ -491,20 +503,79 @@ export function ExportStudioModal({
             onClick={onClose}
             aria-label="关闭导出工坊"
             style={{ color: uiTheme.mutedText }}
-            className="flex h-9 w-9 items-center justify-center rounded-full hover:bg-black/5"
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full hover:bg-black/5 active:bg-black/10"
           >
             <X className="h-5 w-5" />
           </button>
         </div>
 
-        <div className="flex flex-1 flex-col lg:flex-row overflow-hidden">
-          <aside
-            style={{ borderColor: uiTheme.borderColor }}
-            className="w-full lg:w-80 shrink-0 border-b lg:border-b-0 lg:border-r p-4 sm:p-5 overflow-y-auto overscroll-contain space-y-5 max-h-[38dvh] lg:max-h-none"
+        {/* 移动端专属双标签切换（彻底告别上下挤压，预览与设置各占全屏舒展空间） */}
+        <div
+          style={{
+            borderColor: uiTheme.borderColor,
+            backgroundColor: uiTheme.surfaceBg,
+          }}
+          className="flex lg:hidden items-center gap-2 border-b px-4 py-2.5 shrink-0"
+        >
+          <button
+            type="button"
+            onClick={() => setMobileTab('preview')}
+            style={{
+              backgroundColor:
+                mobileTab === 'preview' ? uiTheme.accentColor : uiTheme.surfaceAltBg,
+              color:
+                mobileTab === 'preview'
+                  ? uiTheme.isDark
+                    ? '#131116'
+                    : '#FFFDF8'
+                  : uiTheme.pageText,
+              borderColor:
+                mobileTab === 'preview' ? uiTheme.accentColor : uiTheme.borderColor,
+            }}
+            className="flex-1 inline-flex h-10 items-center justify-center gap-1.5 rounded-xl border text-sm font-semibold transition-colors"
           >
-            <div className="space-y-2">
-              <span className="text-xs font-bold">1. 选择出图版式</span>
-              <div className="grid grid-cols-2 gap-2">
+            <Eye className="h-4 w-4" />
+            海报预览
+          </button>
+          <button
+            type="button"
+            onClick={() => setMobileTab('settings')}
+            style={{
+              backgroundColor:
+                mobileTab === 'settings' ? uiTheme.accentColor : uiTheme.surfaceAltBg,
+              color:
+                mobileTab === 'settings'
+                  ? uiTheme.isDark
+                    ? '#131116'
+                    : '#FFFDF8'
+                  : uiTheme.pageText,
+              borderColor:
+                mobileTab === 'settings' ? uiTheme.accentColor : uiTheme.borderColor,
+            }}
+            className="flex-1 inline-flex h-10 items-center justify-center gap-1.5 rounded-xl border text-sm font-semibold transition-colors"
+          >
+            <SlidersHorizontal className="h-4 w-4" />
+            版式与设置
+          </button>
+        </div>
+
+        {/* 主体区：移动端覆盖切换（保证 posterCaptureRef 始终挂载可导出），桌面端左右并排 */}
+        <div className="relative flex-1 overflow-hidden lg:flex lg:flex-row">
+          <aside
+            style={{
+              borderColor: uiTheme.borderColor,
+              backgroundColor: uiTheme.surfaceBg,
+            }}
+            className={[
+              'w-full lg:w-80 shrink-0 lg:border-r p-4 sm:p-5 overflow-y-auto overscroll-contain space-y-5',
+              mobileTab === 'settings'
+                ? 'absolute inset-0 z-20 block lg:static lg:z-auto lg:block'
+                : 'hidden lg:block',
+            ].join(' ')}
+          >
+            <div className="space-y-2.5">
+              <span className="text-sm lg:text-xs font-bold block">1. 选择出图版式</span>
+              <div className="grid grid-cols-2 gap-2.5">
                 {LAYOUT_OPTIONS.map((opt) => {
                   const active = layout === opt.id;
                   return (
@@ -517,10 +588,10 @@ export function ExportStudioModal({
                         borderColor: active ? uiTheme.accentColor : uiTheme.borderColor,
                         color: active ? uiTheme.accentColor : uiTheme.pageText,
                       }}
-                      className="rounded-xl border p-2.5 text-left transition-all"
+                      className="rounded-xl border p-3 lg:p-2.5 text-left transition-all active:scale-[0.98]"
                     >
-                      <div className="text-xs font-bold">{opt.label}</div>
-                      <div style={{ color: uiTheme.mutedText }} className="text-[10px] mt-0.5">
+                      <div className="text-sm lg:text-xs font-bold">{opt.label}</div>
+                      <div style={{ color: uiTheme.mutedText }} className="text-xs lg:text-[10px] mt-0.5">
                         {opt.desc}
                       </div>
                     </button>
@@ -530,8 +601,8 @@ export function ExportStudioModal({
             </div>
 
             {layout === 'single' && (
-              <div className="space-y-1.5">
-                <label className="text-xs font-bold block">选择要特写分享的卡片</label>
+              <div className="space-y-2">
+                <label className="text-sm lg:text-xs font-bold block">选择要特写分享的卡片</label>
                 <select
                   value={activeSpotlightCard?.id ?? ''}
                   onChange={(e) => setSpotlightCardId(e.target.value)}
@@ -540,7 +611,7 @@ export function ExportStudioModal({
                     borderColor: uiTheme.borderColor,
                     color: uiTheme.pageText,
                   }}
-                  className="w-full rounded-xl border px-3 py-2 text-xs outline-none"
+                  className="w-full rounded-xl border px-3 py-2.5 lg:py-2 text-sm lg:text-xs outline-none"
                 >
                   {cardsToRender.map((c) => (
                     <option key={c.id} value={c.id}>
@@ -551,9 +622,9 @@ export function ExportStudioModal({
               </div>
             )}
 
-            <div className="space-y-2">
-              <span className="text-xs font-bold">2. 海报专属皮肤（仅影响本次出图）</span>
-              <div className="grid grid-cols-2 gap-2">
+            <div className="space-y-2.5">
+              <span className="text-sm lg:text-xs font-bold block">2. 海报专属皮肤（仅影响本次出图）</span>
+              <div className="grid grid-cols-2 gap-2.5">
                 {THEME_LIST.map((t) => {
                   const active = posterThemeId === t.id;
                   return (
@@ -565,71 +636,71 @@ export function ExportStudioModal({
                         backgroundColor: active ? uiTheme.accentSoft : uiTheme.surfaceAltBg,
                         borderColor: active ? uiTheme.accentColor : uiTheme.borderColor,
                       }}
-                      className="flex items-center gap-2 rounded-xl border px-2.5 py-2 text-left"
+                      className="flex items-center gap-2 rounded-xl border px-3 py-2.5 lg:px-2.5 lg:py-2 text-left active:scale-[0.98]"
                     >
                       <span className="flex -space-x-1 shrink-0">
                         {t.swatch.map((hex, i) => (
                           <span
                             key={i}
                             style={{ backgroundColor: hex }}
-                            className="h-3.5 w-3.5 rounded-full border border-black/15"
+                            className="h-4 w-4 lg:h-3.5 lg:w-3.5 rounded-full border border-black/15"
                           />
                         ))}
                       </span>
-                      <span className="text-xs font-semibold truncate">{t.shortName}</span>
+                      <span className="text-sm lg:text-xs font-semibold truncate">{t.shortName}</span>
                     </button>
                   );
                 })}
               </div>
             </div>
 
-            <div className="space-y-2.5">
-              <span className="text-xs font-bold">3. 细节开关</span>
-              <label className="flex items-center justify-between gap-2 text-xs cursor-pointer">
+            <div className="space-y-2">
+              <span className="text-sm lg:text-xs font-bold block">3. 细节开关</span>
+              <label className="flex min-h-[40px] lg:min-h-0 items-center justify-between gap-3 rounded-xl px-1 py-1 text-sm lg:text-xs cursor-pointer">
                 <span>仅导出已填写的卡片</span>
                 <input
                   type="checkbox"
                   checked={onlyFilled}
                   onChange={(e) => setOnlyFilled(e.target.checked)}
-                  className="h-4 w-4 accent-[#C65336]"
+                  className="h-5 w-5 lg:h-4 lg:w-4 accent-[#C65336] shrink-0"
                 />
               </label>
               {layout !== 'single' && (
-                <label className="flex items-center justify-between gap-2 text-xs cursor-pointer">
+                <label className="flex min-h-[40px] lg:min-h-0 items-center justify-between gap-3 rounded-xl px-1 py-1 text-sm lg:text-xs cursor-pointer">
                   <span>自动平衡海报底部高度</span>
                   <input
                     type="checkbox"
                     checked={balanceBottom}
                     onChange={(e) => setBalanceBottom(e.target.checked)}
-                    className="h-4 w-4 accent-[#C65336]"
+                    className="h-5 w-5 lg:h-4 lg:w-4 accent-[#C65336] shrink-0"
                   />
                 </label>
               )}
-              <label className="flex items-center justify-between gap-2 text-xs cursor-pointer">
-                <span>圣诞初雪季节版（积雪+雪橇+圣诞树）</span>
+              <label className="flex min-h-[40px] lg:min-h-0 items-center justify-between gap-3 rounded-xl px-1 py-1 text-sm lg:text-xs cursor-pointer">
+                <span>圣诞初雪版（积雪+雪橇+雪人）</span>
                 <input
                   type="checkbox"
                   checked={includeSeasonalDecor}
                   onChange={(e) => setIncludeSeasonalDecor(e.target.checked)}
-                  className="h-4 w-4 accent-[#C65336]"
+                  className="h-5 w-5 lg:h-4 lg:w-4 accent-[#C65336] shrink-0"
                 />
               </label>
-              <label className="flex items-center justify-between gap-2 text-xs cursor-pointer">
+              <label className="flex min-h-[40px] lg:min-h-0 items-center justify-between gap-3 rounded-xl px-1 py-1 text-sm lg:text-xs cursor-pointer">
                 <span>显示底部刊号与日期水印</span>
                 <input
                   type="checkbox"
                   checked={showFooterSignature}
                   onChange={(e) => setShowFooterSignature(e.target.checked)}
-                  className="h-4 w-4 accent-[#C65336]"
+                  className="h-5 w-5 lg:h-4 lg:w-4 accent-[#C65336] shrink-0"
                 />
               </label>
             </div>
 
             <div
               style={{ borderColor: uiTheme.borderColor }}
-              className="border-t pt-4 space-y-2"
+              className="border-t pt-4 space-y-2.5"
             >
-              <span className="text-xs font-bold block">本地隐私备份（手机/电脑互通）</span>
+              <span className="text-sm lg:text-xs font-bold block">本地隐私备份（手机/电脑互通）</span>
               <input
                 ref={importInputRef}
                 type="file"
@@ -637,7 +708,7 @@ export function ExportStudioModal({
                 onChange={handleImportFile}
                 className="hidden"
               />
-              <div className="flex gap-2">
+              <div className="flex gap-2.5">
                 <button
                   type="button"
                   onClick={handleDownloadJson}
@@ -645,9 +716,9 @@ export function ExportStudioModal({
                     backgroundColor: uiTheme.surfaceAltBg,
                     borderColor: uiTheme.borderColor,
                   }}
-                  className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl border py-2 text-xs font-medium hover:opacity-85"
+                  className="flex-1 inline-flex h-11 lg:h-auto items-center justify-center gap-1.5 rounded-xl border py-2 text-sm lg:text-xs font-medium hover:opacity-85 active:scale-[0.98]"
                 >
-                  <FileJson className="h-3.5 w-3.5" />
+                  <FileJson className="h-4 w-4 lg:h-3.5 lg:w-3.5" />
                   导出 JSON
                 </button>
                 <button
@@ -657,28 +728,90 @@ export function ExportStudioModal({
                     backgroundColor: uiTheme.surfaceAltBg,
                     borderColor: uiTheme.borderColor,
                   }}
-                  className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl border py-2 text-xs font-medium hover:opacity-85"
+                  className="flex-1 inline-flex h-11 lg:h-auto items-center justify-center gap-1.5 rounded-xl border py-2 text-sm lg:text-xs font-medium hover:opacity-85 active:scale-[0.98]"
                 >
-                  <Upload className="h-3.5 w-3.5" />
+                  <Upload className="h-4 w-4 lg:h-3.5 lg:w-3.5" />
                   导入恢复
                 </button>
               </div>
             </div>
+
+            {/* 移动端设置页底部的快捷返回预览按钮 */}
+            <div className="pt-2 lg:hidden">
+              <button
+                type="button"
+                onClick={() => setMobileTab('preview')}
+                style={{
+                  backgroundColor: uiTheme.accentSoft,
+                  color: uiTheme.accentColor,
+                  borderColor: uiTheme.borderColor,
+                }}
+                className="w-full h-11 rounded-xl border text-sm font-semibold"
+              >
+                查看调整后的海报预览 →
+              </button>
+            </div>
           </aside>
 
-          {/* 右侧实时海报画布预览区 */}
+          {/* 右侧实时海报画布预览区（始终保持在 DOM 中渲染以确保随时可导出） */}
           <div
             ref={previewViewportRef}
             style={{ backgroundColor: posterTheme.isDark ? '#0A090D' : '#E7DEC9' }}
-            className="flex-1 overflow-auto overscroll-contain p-4 sm:p-8 flex justify-center items-start"
+            className="absolute inset-0 lg:static lg:flex-1 overflow-auto overscroll-contain p-3.5 sm:p-8 flex flex-col items-center"
           >
+            {/* 移动端预览缩放与设置快捷条 */}
+            <div className="sticky top-0 z-10 mb-3 flex lg:hidden w-full items-center justify-between gap-2">
+              <button
+                type="button"
+                onClick={() => setMobileZoomed((z) => !z)}
+                style={{
+                  backgroundColor: uiTheme.surfaceBg,
+                  borderColor: uiTheme.borderColor,
+                  color: uiTheme.pageText,
+                }}
+                className="inline-flex h-9 items-center gap-1.5 rounded-full border px-3.5 text-xs font-semibold shadow-sm active:scale-95"
+              >
+                {mobileZoomed ? (
+                  <>
+                    <ZoomOut className="h-3.5 w-3.5" style={{ color: uiTheme.accentColor }} />
+                    适应屏幕
+                  </>
+                ) : (
+                  <>
+                    <ZoomIn className="h-3.5 w-3.5" style={{ color: uiTheme.accentColor }} />
+                    放大看细节
+                  </>
+                )}
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setMobileTab('settings')}
+                style={{
+                  backgroundColor: uiTheme.surfaceBg,
+                  borderColor: uiTheme.borderColor,
+                  color: uiTheme.mutedText,
+                }}
+                className="inline-flex h-9 items-center gap-1 rounded-full border px-3 text-xs font-medium shadow-sm active:scale-95"
+              >
+                <SlidersHorizontal className="h-3.5 w-3.5" style={{ color: uiTheme.accentColor }} />
+                <span>改版式 / 皮肤</span>
+              </button>
+            </div>
+
             <div
-              style={{
-                width: `${Math.round(activeLayoutSpec.width * previewScale)}px`,
-                height: `${scaledHeight}px`,
-              }}
-              className="relative shrink-0 shadow-2xl rounded-xl overflow-hidden"
+              className={[
+                'w-full flex',
+                mobileZoomed ? 'justify-start' : 'justify-center',
+              ].join(' ')}
             >
+              <div
+                style={{
+                  width: `${Math.round(activeLayoutSpec.width * previewScale)}px`,
+                  height: `${scaledHeight}px`,
+                }}
+                className="relative shrink-0 shadow-2xl rounded-xl overflow-hidden"
+              >
               <div
                 style={{
                   width: `${activeLayoutSpec.width}px`,
@@ -762,15 +895,17 @@ export function ExportStudioModal({
 
                   <div className="relative z-10">
                     {layout === 'single' && activeSpotlightCard ? (
-                      <SuperlativeCardView
-                        card={activeSpotlightCard}
-                        year={board.year}
-                        theme={posterTheme}
-                        localImages={localImages}
-                        exportMode
-                        spotlight
-                        snowCap={includeSeasonalDecor}
-                      />
+                      <div className={includeSeasonalDecor ? 'mt-7' : ''}>
+                        <SuperlativeCardView
+                          card={activeSpotlightCard}
+                          year={board.year}
+                          theme={posterTheme}
+                          localImages={localImages}
+                          exportMode
+                          spotlight
+                          snowCap={includeSeasonalDecor}
+                        />
+                      </div>
                     ) : (
                       <PosterBentoMasonry
                         cards={cardsToRender}
@@ -786,7 +921,7 @@ export function ExportStudioModal({
                     )}
                   </div>
 
-                  {/* 圣诞季节版海报底部覆雪圣诞树与礼物盒 */}
+                  {/* 圣诞季节版海报底部覆雪圣诞树、礼物盒与提灯雪人 */}
                   {includeSeasonalDecor && (
                     <div className="relative z-10 mt-6 -mb-3">
                       <ChristmasTreeGiftsScene theme={posterTheme} compact />
@@ -814,22 +949,26 @@ export function ExportStudioModal({
                 </div>
               </div>
             </div>
+            </div>
           </div>
         </div>
 
         <div
           style={{ borderColor: uiTheme.borderColor }}
-          className="flex items-center justify-between gap-3 border-t px-5 py-3.5 pb-safe"
+          className="flex items-center justify-between gap-3 border-t px-4 sm:px-5 py-3 sm:py-3.5 pb-safe shrink-0"
         >
-          <p style={{ color: uiTheme.mutedText }} className="text-xs hidden sm:block">
+          <p style={{ color: uiTheme.mutedText }} className="text-xs hidden lg:block">
             提示：海报与画布同源瀑布流，每张卡片按自身图文比例自然舒展，零多余空白。
           </p>
-          <div className="flex w-full sm:w-auto items-center justify-end gap-2.5">
+          <div className="flex w-full lg:w-auto items-center justify-end gap-2.5">
             <button
               type="button"
               onClick={onClose}
-              style={{ color: uiTheme.mutedText }}
-              className="rounded-full px-4 py-2 text-sm font-medium hover:bg-black/5"
+              style={{
+                color: uiTheme.mutedText,
+                borderColor: uiTheme.borderColor,
+              }}
+              className="rounded-full border lg:border-0 px-4 py-2.5 lg:py-2 text-sm font-medium hover:bg-black/5 shrink-0"
             >
               返回编辑
             </button>
@@ -841,7 +980,7 @@ export function ExportStudioModal({
                 backgroundColor: uiTheme.accentColor,
                 color: uiTheme.isDark ? '#131116' : '#FFFDF8',
               }}
-              className="inline-flex flex-1 sm:flex-none items-center justify-center gap-2 rounded-full px-6 py-2.5 text-sm font-semibold shadow-md disabled:opacity-50 active:scale-95"
+              className="inline-flex flex-1 lg:flex-none items-center justify-center gap-2 rounded-full px-5 sm:px-6 py-2.5 text-sm font-semibold shadow-md disabled:opacity-50 active:scale-95"
             >
               {exporting ? (
                 <>

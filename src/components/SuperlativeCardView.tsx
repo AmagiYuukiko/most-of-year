@@ -171,25 +171,32 @@ export const SuperlativeCardView = memo(function SuperlativeCardView({
         boxShadow: isFilled ? theme.cardShadow : 'none',
       }}
       className={[
-        // 关键：严禁 h-full，让每张卡片精确贴合自身图片比例与文字多少，零多余拉伸留白
-        'group relative flex flex-col transition-all duration-200 overflow-hidden',
+        // 关键：严禁 h-full，让每张卡片精确贴合自身图片比例与文字多少；overflow-visible 允许圣诞厚积雪与顶部小装饰自然隆起超出卡顶
+        'group relative flex flex-col transition-all duration-200 overflow-visible',
         !exportMode ? 'cursor-pointer active:scale-[0.99] hover:-translate-y-0.5' : '',
         isCompactNarrow
           ? snowCap
-            ? 'px-2.5 pb-2.5 pt-5'
-            : 'p-2.5'
+            ? 'px-3 pb-3 pt-6'
+            : 'p-3'
           : theme.id === 'polaroid-scrapbook'
             ? snowCap
-              ? 'px-3 sm:px-4 pb-4 pt-6 sm:pt-7'
-              : 'p-3 sm:p-4 pb-4'
+              ? 'px-3.5 sm:px-4 pb-4 pt-7 sm:pt-7.5'
+              : 'p-3.5 sm:p-4 pb-4'
             : snowCap
-              ? 'px-3.5 sm:px-4.5 pb-3.5 sm:pb-4.5 pt-6 sm:pt-7'
-              : 'p-3.5 sm:p-4.5',
-        spotlight ? (snowCap ? 'px-6 sm:px-8 pb-6 sm:pb-8 pt-9 sm:pt-10' : 'p-6 sm:p-8') : '',
+              ? 'px-4 sm:px-4.5 pb-4 sm:pb-4.5 pt-7 sm:pt-7.5'
+              : 'p-4 sm:p-4.5',
+        spotlight ? (snowCap ? 'px-6 sm:px-8 pb-6 sm:pb-8 pt-10 sm:pt-11' : 'p-6 sm:p-8') : '',
       ].join(' ')}
     >
-      {/* 圣诞初雪卡片顶部自然积雪帽 */}
-      {snowCap && <CardSnowCap seed={card.id} theme={theme} />}
+      {/* 圣诞初雪卡片顶部厚实隆起积雪帽与精致小装饰 */}
+      {snowCap && (
+        <CardSnowCap
+          seed={card.id}
+          orderIndex={index}
+          theme={theme}
+          compact={isCompactNarrow}
+        />
+      )}
 
       {/* 拍立得手账顶部的复古纸胶带 */}
       {theme.stampStyle === 'tape' && isFilled && !snowCap && (
@@ -242,8 +249,8 @@ export const SuperlativeCardView = memo(function SuperlativeCardView({
               className={[
                 'font-editorial font-semibold leading-snug',
                 isCompactNarrow
-                  ? 'text-[13px] line-clamp-2'
-                  : 'text-[14px] sm:text-[15px] truncate',
+                  ? 'text-[13.5px] line-clamp-2'
+                  : 'text-[15px] sm:text-[15px] truncate',
               ].join(' ')}
             >
               {promptTitle}
@@ -434,10 +441,10 @@ export const SuperlativeCardView = memo(function SuperlativeCardView({
                 spotlight
                   ? 'text-2xl sm:text-3xl'
                   : isCompactNarrow
-                    ? 'text-[14px]'
+                    ? 'text-[15px]'
                     : hasMedia
-                      ? 'text-base sm:text-lg'
-                      : 'text-lg sm:text-xl',
+                      ? 'text-[17px] sm:text-lg'
+                      : 'text-[19px] sm:text-xl',
               ].join(' ')}
             >
               {card.title}
@@ -446,7 +453,7 @@ export const SuperlativeCardView = memo(function SuperlativeCardView({
             {card.subtitle && (
               <p
                 style={{ color: theme.mutedText }}
-                className="mt-0.5 sm:mt-1 text-[11px] sm:text-[13px] font-medium break-words"
+                className="mt-1 text-[12.5px] sm:text-[13px] font-medium break-words"
               >
                 {card.subtitle}
               </p>
@@ -475,8 +482,8 @@ export const SuperlativeCardView = memo(function SuperlativeCardView({
                   spotlight
                     ? 'text-sm sm:text-base'
                     : isCompactNarrow
-                      ? 'text-[11.5px]'
-                      : 'text-xs sm:text-[13px]',
+                      ? 'text-[12.5px]'
+                      : 'text-[13.5px] sm:text-[13px]',
                 ].join(' ')}
               >
                 {card.comment}
@@ -523,16 +530,16 @@ export const SuperlativeCardView = memo(function SuperlativeCardView({
             </button>
 
             {onMoveStep && (
-              <div className="flex sm:hidden items-center">
+              <div className="flex sm:hidden items-center gap-0.5">
                 <button
                   type="button"
                   disabled={index <= 0}
                   onClick={() => onMoveStep('up')}
                   aria-label="上移卡片"
                   style={{ color: theme.mutedText }}
-                  className="inline-flex h-6 w-6 items-center justify-center rounded-md disabled:opacity-30 active:bg-black/10"
+                  className="inline-flex h-8 w-8 items-center justify-center rounded-lg disabled:opacity-30 active:bg-black/10"
                 >
-                  <ArrowUp className="h-3.5 w-3.5" />
+                  <ArrowUp className="h-4 w-4" />
                 </button>
                 <button
                   type="button"
@@ -540,9 +547,9 @@ export const SuperlativeCardView = memo(function SuperlativeCardView({
                   onClick={() => onMoveStep('down')}
                   aria-label="下移卡片"
                   style={{ color: theme.mutedText }}
-                  className="inline-flex h-6 w-6 items-center justify-center rounded-md disabled:opacity-30 active:bg-black/10"
+                  className="inline-flex h-8 w-8 items-center justify-center rounded-lg disabled:opacity-30 active:bg-black/10"
                 >
-                  <ArrowDown className="h-3.5 w-3.5" />
+                  <ArrowDown className="h-4 w-4" />
                 </button>
               </div>
             )}
@@ -554,9 +561,9 @@ export const SuperlativeCardView = memo(function SuperlativeCardView({
                 title="切换标准 / 跨两列宽卡"
                 aria-label="切换卡片宽度"
                 style={{ color: theme.mutedText }}
-                className="inline-flex h-6 sm:h-7 items-center gap-1 whitespace-nowrap rounded-lg px-1.5 sm:px-2 text-[11px] hover:bg-black/5"
+                className="inline-flex h-8 sm:h-7 items-center gap-1 whitespace-nowrap rounded-lg px-2 text-xs sm:text-[11px] hover:bg-black/5 active:bg-black/10"
               >
-                <Maximize2 className="h-3 w-3 shrink-0" />
+                <Maximize2 className="h-3.5 w-3.5 sm:h-3 sm:w-3 shrink-0" />
                 {!isCompactNarrow && (
                   <span>{card.size === 'wide' ? '宽卡' : '标准'}</span>
                 )}
@@ -568,9 +575,9 @@ export const SuperlativeCardView = memo(function SuperlativeCardView({
             type="button"
             onClick={onEdit}
             style={{ color: theme.accentColor }}
-            className="inline-flex h-6 sm:h-7 items-center gap-1 whitespace-nowrap shrink-0 rounded-lg px-1.5 sm:px-2 text-[11px] font-medium hover:bg-black/5"
+            className="inline-flex h-8 sm:h-7 items-center gap-1 whitespace-nowrap shrink-0 rounded-lg px-2.5 sm:px-2 text-xs sm:text-[11px] font-semibold hover:bg-black/5 active:bg-black/10"
           >
-            <Pencil className="h-3 w-3 shrink-0" />
+            <Pencil className="h-3.5 w-3.5 sm:h-3 sm:w-3 shrink-0" />
             <span>{isFilled ? '编辑' : '填写'}</span>
           </button>
         </div>

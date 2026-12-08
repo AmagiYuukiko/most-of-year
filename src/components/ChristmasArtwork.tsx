@@ -3,147 +3,252 @@
 import type { ThemeVisualSpec } from '@/lib/themes';
 
 /**
- * 精致手绘绘本风圣诞插画组件库：
- * 专为暖纸杂志 / 手账 / 暗夜影院 / 红黑报调校低饱和复古北欧圣诞色板（松针绿、蔓越莓红、暖金、初雪白），
- * 全矢量 SVG 渲染：2× 高清海报导出零锯齿、零跨域污染、秒开无闪烁。
+ * 复古北欧绘本风圣诞视觉组件库：
+ * - 圣诞老人驯鹿雪橇、覆雪圣诞树、红/绿丝带礼盒、冬青铃铛、针织袜、提灯雪人全部使用同源透明素材（public/christmas/），
+ *   确保本地零跨域污染、2× 高清海报 PNG 导出稳定清晰；
+ * - 卡片积雪帽采用加厚立体蓬松造型，自然隆起并超出卡片顶端边框，并随机点缀精致圣诞小装饰；
+ * - 海报底纹雪花全部采用严格 1:1 比例六角冰晶矢量雪花，彻底告别拉伸变形。
  */
 
 function getChristmasPalette(theme: ThemeVisualSpec) {
   if (theme.isDark) {
     return {
-      pineDeep: '#2A4E3C',
-      pineMid: '#3C6E54',
-      pineLight: '#568C6F',
-      berry: '#DC5349',
-      berryDeep: '#B3352D',
-      gold: '#EAC378',
-      goldGlow: 'rgba(234, 195, 120, 0.55)',
       snowTop: '#F8FBFF',
-      snowShade: '#C8D8E8',
-      snowEdge: 'rgba(218, 232, 245, 0.45)',
-      reindeer: '#B98760',
-      reindeerDark: '#8F6342',
-      antler: '#D6B08C',
-      sleighRed: '#C84338',
-      sleighGold: '#E8BE70',
-      giftTerracotta: '#D46648',
-      giftMustard: '#DCA848',
-      giftPine: '#467B5E',
-      ribbonCream: '#F7EFE0',
+      snowMid: '#E3EEF8',
+      snowShade: '#9FB7CE',
+      snowOutline: 'rgba(182, 206, 228, 0.72)',
+      snowShadow: 'rgba(4, 8, 16, 0.45)',
+      gold: '#EAC378',
+      flakeStroke: '#F2F7FD',
+      flakeCore: '#FFFFFF',
+      hillBack: 'rgba(182, 204, 224, 0.16)',
+      hillFront: 'rgba(244, 249, 255, 0.14)',
     };
   }
   return {
-    pineDeep: '#2D523E',
-    pineMid: '#3D6951',
-    pineLight: '#548269',
-    berry: '#C13D33',
-    berryDeep: '#992A22',
-    gold: '#D49A3A',
-    goldGlow: 'rgba(212, 154, 58, 0.45)',
     snowTop: '#FFFFFF',
-    snowShade: '#DCE5EE',
-    snowEdge: 'rgba(130, 149, 166, 0.32)',
-    reindeer: '#8F5E3B',
-    reindeerDark: '#6A4227',
-    antler: '#5C3A21',
-    sleighRed: '#B93A30',
-    sleighGold: '#D49A3A',
-    giftTerracotta: '#C65336',
-    giftMustard: '#D49A3A',
-    giftPine: '#3B664E',
-    ribbonCream: '#FFF9F0',
+    snowMid: '#F3F8FD',
+    snowShade: '#C4D5E5',
+    snowOutline: 'rgba(130, 152, 174, 0.52)',
+    snowShadow: 'rgba(66, 86, 108, 0.18)',
+    gold: '#C99335',
+    flakeStroke: '#8EA8C1',
+    flakeCore: '#FFFFFF',
+    hillBack: 'rgba(196, 213, 229, 0.48)',
+    hillFront: 'rgba(255, 255, 255, 0.86)',
   };
 }
 
+function hashSeed(seed: string): number {
+  let hash = 2166136261;
+  for (let i = 0; i < seed.length; i++) {
+    hash ^= seed.charCodeAt(i);
+    hash = Math.imul(hash, 16777619);
+  }
+  return Math.abs(hash);
+}
+
+interface TopOrnamentSpec {
+  src: string;
+  alt: string;
+  side: 'left' | 'right';
+  offsetClass: string;
+  sizeClass: string;
+  compactSizeClass: string;
+  rotateClass: string;
+}
+
+const CARD_TOP_ORNAMENTS: TopOrnamentSpec[] = [
+  {
+    src: '/christmas/ornament-gift-red.png',
+    alt: '圣诞红礼盒',
+    side: 'right',
+    offsetClass: 'right-4 sm:right-5 -top-[21px] sm:-top-[25px]',
+    sizeClass: 'h-8 sm:h-9 w-auto',
+    compactSizeClass: 'h-6 w-auto',
+    rotateClass: 'rotate-[5deg]',
+  },
+  {
+    src: '/christmas/ornament-holly-bell.png',
+    alt: '冬青与金铃铛',
+    side: 'left',
+    offsetClass: 'left-4 sm:left-5 -top-[18px] sm:-top-[22px]',
+    sizeClass: 'h-8 sm:h-9 w-auto',
+    compactSizeClass: 'h-6 w-auto',
+    rotateClass: '-rotate-[6deg]',
+  },
+  {
+    src: '/christmas/ornament-gift-green.png',
+    alt: '松针绿礼盒',
+    side: 'right',
+    offsetClass: 'right-5 sm:right-6 -top-[22px] sm:-top-[26px]',
+    sizeClass: 'h-8 sm:h-9 w-auto',
+    compactSizeClass: 'h-6 w-auto',
+    rotateClass: '-rotate-[4deg]',
+  },
+  {
+    src: '/christmas/snowman.svg',
+    alt: '提灯小雪人',
+    side: 'left',
+    offsetClass: 'left-4 sm:left-5 -top-[24px] sm:-top-[28px]',
+    sizeClass: 'h-9 sm:h-10 w-auto',
+    compactSizeClass: 'h-7 w-auto',
+    rotateClass: '-rotate-[3deg]',
+  },
+  {
+    src: '/christmas/ornament-stocking.png',
+    alt: '北欧针织圣诞袜',
+    side: 'right',
+    offsetClass: 'right-4 sm:right-5 -top-[23px] sm:-top-[27px]',
+    sizeClass: 'h-8 sm:h-10 w-auto',
+    compactSizeClass: 'h-6 w-auto',
+    rotateClass: 'rotate-[7deg]',
+  },
+];
+
 /**
- * 卡片顶部自然积雪帽（3 种有机起伏轮廓按卡片 ID 自动分配，避免千篇一律）：
- * 落在卡片顶部边缘，带极柔冬日冰蓝底影与晶莹垂雪滴。
+ * 卡片顶部厚实蓬松积雪帽 + 顶部圣诞小装饰：
+ * - 积雪厚度饱满且自然隆起超出卡片上边框约 12-15px，左右微微包裹卡角；
+ * - 按卡片顺序与 ID 错落搭配红/绿礼盒、冬青铃铛、提灯小雪人与针织袜，避免相邻重复且自然陷入积雪中。
  */
 export function CardSnowCap({
   seed,
+  orderIndex,
   theme,
+  compact = false,
+  hideOrnament = false,
 }: {
   seed: string;
+  orderIndex?: number;
   theme: ThemeVisualSpec;
+  compact?: boolean;
+  hideOrnament?: boolean;
 }) {
   const p = getChristmasPalette(theme);
-  let hash = 0;
-  for (let i = 0; i < seed.length; i++) {
-    hash = (hash * 31 + seed.charCodeAt(i)) | 0;
-  }
-  const variant = Math.abs(hash) % 3;
+  const h = hashSeed(seed);
+  const variant = typeof orderIndex === 'number' ? orderIndex % 3 : h % 3;
+  // 绝大多数卡片搭配小装饰，偶留 1 张纯粹厚雪呼吸感，且相邻卡片不重复同款装饰
+  const showOrnament =
+    !hideOrnament && (typeof orderIndex === 'number' ? orderIndex % 6 !== 5 : h % 5 !== 4);
+  const ornamentIdx =
+    typeof orderIndex === 'number'
+      ? orderIndex % CARD_TOP_ORNAMENTS.length
+      : (h >> 2) % CARD_TOP_ORNAMENTS.length;
+  const ornament = CARD_TOP_ORNAMENTS[ornamentIdx]!;
 
-  const paths = [
-    // 形态 0：左侧饱满蓬松雪丘 + 右侧轻柔垂雪
+  // viewBox="0 0 260 44": y=16 对应卡片顶边框，y=2..16 是隆起超出卡片顶端的厚雪丘，y=16..38 是垂坠覆盖卡顶的雪檐
+  const snowShapes = [
+    // 形态 0：左峰厚雪 + 右侧圆润雪丘
     {
-      shade:
-        'M0,0 L240,0 L240,12 C226,18 214,8 198,13 C182,18 168,10 150,15 C132,20 116,9 94,16 C72,22 52,11 32,17 C18,21 8,15 0,13 Z',
-      snow:
-        'M0,0 L240,0 L240,10 C226,15 214,6 198,11 C182,16 168,8 150,13 C132,17 116,7 94,13 C72,19 52,9 32,14 C18,18 8,13 0,10 Z',
+      shadow:
+        'M3,23 C12,11 32,4 58,7 C82,10 100,13 128,9 C158,5 186,4 214,9 C236,13 250,15 257,23 C259,28 255,34 246,33 C232,31 224,39 208,36 C192,33 184,26 168,31 C150,37 136,27 116,33 C96,39 80,28 60,34 C40,40 24,30 12,33 C4,35 1,29 3,23 Z',
+      body:
+        'M3,20 C12,8 32,2 58,5 C82,8 100,11 128,7 C158,3 186,2 214,7 C236,11 250,13 257,20 C259,25 255,30 246,29 C232,27 224,35 208,32 C192,29 184,22 168,27 C150,33 136,23 116,29 C96,35 80,24 60,30 C40,36 24,26 12,29 C4,31 1,26 3,20 Z',
+      crest:
+        'M18,12 C34,6 54,6 76,10 M138,9 C166,5 196,6 226,11',
       drops: [
-        { cx: 36, cy: 20, r: 2.1 },
-        { cx: 148, cy: 19, r: 1.7 },
-        { cx: 204, cy: 17, r: 1.5 },
+        { cx: 52, cy: 38, rx: 3.2, ry: 2.6 },
+        { cx: 164, cy: 36, rx: 2.6, ry: 2.2 },
+        { cx: 214, cy: 39, rx: 2.8, ry: 2.3 },
       ],
     },
-    // 形态 1：双峰柔雪 + 中央微凹轻盈感
+    // 形态 1：中央宽厚雪枕 + 两侧轻盈垂雪
     {
-      shade:
-        'M0,0 L240,0 L240,15 C224,20 206,12 188,16 C168,21 154,10 132,12 C110,14 96,21 76,16 C56,11 38,20 18,15 C10,13 4,14 0,12 Z',
-      snow:
-        'M0,0 L240,0 L240,12 C224,17 206,9 188,13 C168,18 154,8 132,10 C110,12 96,18 76,13 C56,9 38,17 18,13 C10,11 4,11 0,10 Z',
+      shadow:
+        'M3,24 C16,13 38,9 64,11 C94,13 116,3 148,4 C180,5 204,12 228,11 C244,10 253,16 257,23 C259,29 254,34 244,32 C228,29 214,38 196,34 C178,30 166,38 144,35 C122,32 108,26 88,32 C68,38 48,29 30,35 C16,39 3,32 3,24 Z',
+      body:
+        'M3,21 C16,10 38,6 64,8 C94,10 116,1 148,2 C180,3 204,9 228,8 C244,7 253,13 257,20 C259,25 254,30 244,28 C228,25 214,34 196,30 C178,26 166,34 144,31 C122,28 108,22 88,28 C68,34 48,25 30,31 C16,35 3,29 3,21 Z',
+      crest:
+        'M114,7 C134,3 160,4 182,8 M22,14 C36,10 52,10 66,12',
       drops: [
-        { cx: 82, cy: 21, r: 1.9 },
-        { cx: 172, cy: 21, r: 2.0 },
+        { cx: 34, cy: 38, rx: 2.8, ry: 2.3 },
+        { cx: 146, cy: 39, rx: 3.1, ry: 2.5 },
+        { cx: 202, cy: 38, rx: 2.5, ry: 2.1 },
       ],
     },
-    // 形态 2：右侧厚雪堆 + 左侧薄雪轻覆
+    // 形态 2：右侧饱满高雪堆 + 左侧舒缓雪坡
     {
-      shade:
-        'M0,0 L240,0 L240,16 C228,22 210,14 192,19 C174,23 158,13 138,17 C118,21 102,10 80,14 C58,18 42,9 22,14 C12,16 5,13 0,11 Z',
-      snow:
-        'M0,0 L240,0 L240,13 C228,19 210,11 192,16 C174,20 158,11 138,14 C118,18 102,8 80,12 C58,15 42,7 22,12 C12,14 5,11 0,9 Z',
+      shadow:
+        'M3,23 C14,12 36,8 66,12 C94,16 118,8 148,10 C176,12 198,2 226,6 C244,9 253,15 257,22 C259,28 254,35 242,35 C224,35 212,28 192,34 C172,40 156,28 134,34 C112,40 94,29 72,33 C50,37 32,27 16,32 C6,35 1,29 3,23 Z',
+      body:
+        'M3,20 C14,9 36,5 66,9 C94,13 118,5 148,7 C176,9 198,0 226,4 C244,7 253,12 257,19 C259,25 254,31 242,31 C224,31 212,24 192,30 C172,36 156,24 134,30 C112,36 94,25 72,29 C50,33 32,23 16,28 C6,31 1,26 3,20 Z',
+      crest:
+        'M20,12 C38,8 56,9 72,12 M194,7 C210,3 228,5 242,10',
       drops: [
-        { cx: 24, cy: 18, r: 1.6 },
-        { cx: 188, cy: 23, r: 2.2 },
-        { cx: 224, cy: 22, r: 1.5 },
+        { cx: 74, cy: 37, rx: 2.6, ry: 2.2 },
+        { cx: 174, cy: 39, rx: 3.2, ry: 2.6 },
+        { cx: 238, cy: 38, rx: 2.7, ry: 2.2 },
       ],
     },
   ];
 
-  const shape = paths[variant]!;
+  const shape = snowShapes[variant]!;
 
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none absolute inset-x-0 top-0 z-10 overflow-hidden"
-      style={{
-        borderTopLeftRadius: theme.cardRadius,
-        borderTopRightRadius: theme.cardRadius,
-      }}
+      className="pointer-events-none absolute -inset-x-[4px] -top-[13px] sm:-top-[15px] z-20 select-none overflow-visible"
     >
-      <svg
-        viewBox="0 0 240 26"
-        preserveAspectRatio="none"
-        className="block w-full h-[18px] sm:h-[21px]"
-      >
-        {/* 极淡冬雾阴影底边，让白雪在暖白纸卡上依然层次分明 */}
-        <path d={shape.shade} fill={p.snowShade} opacity={theme.isDark ? 0.55 : 0.85} />
-        <path
-          d={shape.snow}
-          fill={p.snowTop}
-          stroke={p.snowEdge}
-          strokeWidth="0.8"
+      {/* 卡片顶端小装饰（站在厚积雪上，微微错落） */}
+      {showOrnament && (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          src={ornament.src}
+          alt={ornament.alt}
+          loading="eager"
+          decoding="sync"
+          className={[
+            'absolute z-20 object-contain drop-shadow-[0_3px_5px_rgba(45,32,20,0.24)]',
+            ornament.offsetClass,
+            compact ? ornament.compactSizeClass : ornament.sizeClass,
+            ornament.rotateClass,
+          ].join(' ')}
         />
+      )}
+
+      {/* 饱满立体的厚积雪帽（超出卡顶并轻覆卡檐） */}
+      <svg
+        viewBox="0 0 260 44"
+        preserveAspectRatio="none"
+        style={{
+          filter: `drop-shadow(0 3px 3px ${p.snowShadow})`,
+        }}
+        className={
+          compact
+            ? 'relative z-10 block w-full h-[27px]'
+            : 'relative z-10 block w-full h-[31px] sm:h-[34px]'
+        }
+      >
+        {/* 下层冰蓝积雪厚度阴影，赋予真实的体积与厚度感 */}
+        <path d={shape.shadow} fill={p.snowShade} opacity={theme.isDark ? 0.72 : 0.92} />
+        {/* 主体蓬松白雪 */}
+        <path
+          d={shape.body}
+          fill={p.snowTop}
+          stroke={p.snowOutline}
+          strokeWidth="1.15"
+          strokeLinejoin="round"
+        />
+        {/* 顶部柔光雪脊高光 */}
+        <path
+          d={shape.crest}
+          stroke="#FFFFFF"
+          strokeWidth="2.2"
+          strokeLinecap="round"
+          fill="none"
+          opacity={theme.isDark ? 0.95 : 0.9}
+        />
+        {/* 檐边小雪珠 */}
         {shape.drops.map((d, idx) => (
-          <circle
+          <ellipse
             key={idx}
             cx={d.cx}
             cy={d.cy}
-            r={d.r}
+            rx={d.rx}
+            ry={d.ry}
             fill={p.snowTop}
-            stroke={p.snowEdge}
-            strokeWidth="0.6"
+            stroke={p.snowOutline}
+            strokeWidth="0.9"
           />
         ))}
       </svg>
@@ -152,7 +257,7 @@ export function CardSnowCap({
 }
 
 /**
- * 圣诞老人驾驶驯鹿雪橇矢量插画（2 只跃起驯鹿 + 鹿角 + 金色缰绳 + 暖光提灯 + 满袋礼物 + 挥手圣诞老人 + 金色星尘尾迹）。
+ * 绘本水粉风圣诞老人驯鹿雪橇（使用透明本地插画 + 柔和金色星尘尾迹）。
  */
 export function SantaSleighArt({
   theme,
@@ -164,186 +269,53 @@ export function SantaSleighArt({
   const p = getChristmasPalette(theme);
 
   return (
-    <svg
-      viewBox="0 0 360 112"
-      fill="none"
+    <div
       aria-hidden="true"
-      className={className}
+      className={['relative inline-flex items-center select-none', className].join(' ')}
     >
-      {/* 金色星尘尾迹 */}
-      <g opacity="0.82">
-        <circle cx="14" cy="76" r="2.2" fill={p.gold} opacity="0.45" />
-        <circle cx="30" cy="68" r="1.6" fill={p.gold} opacity="0.6" />
-        <circle cx="44" cy="82" r="2.6" fill={p.gold} opacity="0.55" />
-        <circle cx="62" cy="72" r="1.8" fill={p.snowTop} opacity="0.75" />
+      {/* 柔和金色星尘尾迹 */}
+      <svg
+        viewBox="0 0 64 40"
+        fill="none"
+        className="w-[16%] h-auto -mr-2 shrink-0 opacity-80"
+      >
+        <circle cx="10" cy="24" r="2.2" fill={p.gold} opacity="0.45" />
+        <circle cx="24" cy="18" r="1.8" fill={p.gold} opacity="0.65" />
+        <circle cx="38" cy="28" r="2.5" fill={p.gold} opacity="0.55" />
         <path
-          d="M22 58 L24 62 L28 64 L24 66 L22 70 L20 66 L16 64 L20 62 Z"
+          d="M18 11 L19.6 14.5 L23 16 L19.6 17.5 L18 21 L16.4 17.5 L13 16 L16.4 14.5 Z"
           fill={p.gold}
-          opacity="0.7"
+          opacity="0.75"
         />
         <path
-          d="M52 54 L53.4 57 L56.5 58.5 L53.4 60 L52 63 L50.6 60 L47.5 58.5 L50.6 57 Z"
+          d="M46 10 L47.2 12.6 L49.8 13.8 L47.2 15 L46 17.6 L44.8 15 L42.2 13.8 L44.8 12.6 Z"
           fill={p.gold}
-          opacity="0.65"
+          opacity="0.8"
         />
         <path
-          d="M12 86 Q44 82 76 86"
+          d="M6 31 Q30 26 58 29"
           stroke={p.gold}
-          strokeWidth="1.2"
+          strokeWidth="1.4"
           strokeDasharray="3 5"
           strokeLinecap="round"
           opacity="0.55"
         />
-      </g>
-
-      {/* ==================== 复古雕花雪橇 + 礼物袋 + 圣诞老人 ==================== */}
-      <g transform="translate(62, 16)">
-        {/* 雪橇底滑撬（鎏金弧线） */}
-        <path
-          d="M6 74 C22 78 78 78 96 72 C108 68 116 58 110 50 C106 46 100 49 102 54"
-          stroke={p.sleighGold}
-          strokeWidth="3.2"
-          strokeLinecap="round"
-          fill="none"
-        />
-        <line x1="28" y1="64" x2="24" y2="75" stroke={p.sleighGold} strokeWidth="2.4" strokeLinecap="round" />
-        <line x1="78" y1="64" x2="80" y2="74" stroke={p.sleighGold} strokeWidth="2.4" strokeLinecap="round" />
-
-        {/* 满满当当的礼物袋与彩盒 */}
-        <path
-          d="M14 48 C10 34 18 22 30 22 C42 22 48 34 45 48 Z"
-          fill={p.reindeer}
-        />
-        <rect x="20" y="16" width="12" height="12" rx="2" fill={p.giftPine} transform="rotate(-12 20 16)" />
-        <path d="M25 15 L27 27" stroke={p.ribbonCream} strokeWidth="1.5" />
-        <rect x="31" y="19" width="11" height="11" rx="2" fill={p.giftMustard} transform="rotate(10 31 19)" />
-        <path d="M36 19 L35 30" stroke={p.sleighRed} strokeWidth="1.5" />
-
-        {/* 圣诞老人 */}
-        <g transform="translate(45, 10)">
-          {/* 红色大衣身体 */}
-          <path
-            d="M8 38 C6 25 12 18 22 18 C32 18 36 27 34 38 Z"
-            fill={p.sleighRed}
-          />
-          {/* 白色毛绒衣领与腰带 */}
-          <path d="M12 20 Q22 25 32 20" stroke={p.snowTop} strokeWidth="3.2" strokeLinecap="round" />
-          <rect x="11" y="29" width="20" height="3.2" rx="1.5" fill="#2A2018" />
-          <rect x="19" y="28.4" width="4.5" height="4.4" rx="1" fill={p.gold} />
-          {/* 脸庞与大白胡子 */}
-          <circle cx="22" cy="13" r="6.5" fill="#F7D5B8" />
-          <path
-            d="M15 14 C14 22 20 25 23 25 C28 25 30 20 29 14 C26 16 18 16 15 14 Z"
-            fill={p.snowTop}
-          />
-          <circle cx="25" cy="12" r="0.9" fill="#2A2018" />
-          {/* 圣诞红帽与飘扬白绒球 */}
-          <path
-            d="M15 10 C17 2 27 2 30 8 C24 8 18 9 15 10 Z"
-            fill={p.sleighRed}
-          />
-          <path d="M15 8 C10 6 7 10 5 12" stroke={p.sleighRed} strokeWidth="4" strokeLinecap="round" />
-          <circle cx="4" cy="13" r="2.8" fill={p.snowTop} />
-          <path d="M14.5 10.5 Q22.5 8 30.5 10.5" stroke={p.snowTop} strokeWidth="2.8" strokeLinecap="round" />
-          {/* 举起握缰绳的手臂 */}
-          <path
-            d="M28 24 L40 21"
-            stroke={p.sleighRed}
-            strokeWidth="4.2"
-            strokeLinecap="round"
-          />
-          <circle cx="41" cy="21" r="2.4" fill="#2A2018" />
-        </g>
-
-        {/* 雪橇木质雕花红车身 */}
-        <path
-          d="M10 42 C18 44 26 48 40 48 L72 48 C82 48 88 38 96 36 C100 35 104 39 102 44 C98 56 88 66 72 66 L24 66 C14 66 8 56 10 42 Z"
-          fill={p.sleighRed}
-          stroke={p.sleighGold}
-          strokeWidth="2"
-        />
-        {/* 雪橇车头暖光提灯 */}
-        <circle cx="101" cy="40" r="6" fill={p.goldGlow} />
-        <circle cx="101" cy="40" r="2.6" fill={p.gold} />
-      </g>
-
-      {/* 金色缰绳（连接圣诞老人与两只驯鹿） */}
-      <path
-        d="M148 47 Q178 58 210 50 Q248 56 286 45"
-        stroke={p.sleighGold}
-        strokeWidth="1.35"
-        fill="none"
-        opacity="0.88"
+      </svg>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src="/christmas/santa-sleigh.png"
+        alt=""
+        loading="eager"
+        decoding="sync"
+        className="w-[86%] h-auto block object-contain drop-shadow-[0_4px_10px_rgba(45,32,20,0.16)]"
       />
-      <path
-        d="M148 49 Q184 63 216 55 Q256 61 292 49"
-        stroke={p.sleighGold}
-        strokeWidth="1"
-        fill="none"
-        opacity="0.6"
-      />
-
-      {/* ==================== 后排驯鹿 ==================== */}
-      <g transform="translate(186, 30)">
-        {/* 跃起身体 */}
-        <ellipse cx="28" cy="30" rx="16" ry="8.5" fill={p.reindeerDark} transform="rotate(-10 28 30)" />
-        {/* 脖颈与头部 */}
-        <path d="M38 25 L46 13 L56 15 C57 18 53 21 48 21 L42 29 Z" fill={p.reindeerDark} />
-        {/* 优雅鹿角 */}
-        <path
-          d="M46 13 L43 3 M44 8 L39 6 M49 12 L52 3 M50 7 L55 5"
-          stroke={p.antler}
-          strokeWidth="1.7"
-          strokeLinecap="round"
-        />
-        {/* 奔跑四蹄 */}
-        <path
-          d="M16 35 L6 45 M22 36 L15 48 M36 33 L46 43 M40 31 L52 38"
-          stroke={p.reindeerDark}
-          strokeWidth="2.8"
-          strokeLinecap="round"
-        />
-        {/* 圣诞红项圈 + 金铃铛 */}
-        <path d="M38 22 L44 26" stroke={p.berry} strokeWidth="3.2" strokeLinecap="round" />
-        <circle cx="44.5" cy="27" r="2" fill={p.gold} />
-        {/* 小短尾 */}
-        <ellipse cx="12" cy="27" rx="3" ry="2" fill={p.snowTop} />
-      </g>
-
-      {/* ==================== 领头驯鹿鲁道夫（红鼻子微光） ==================== */}
-      <g transform="translate(262, 18)">
-        <ellipse cx="30" cy="32" rx="17.5" ry="9" fill={p.reindeer} transform="rotate(-12 30 32)" />
-        <path d="M42 26 L51 12 L62 15 C63 18.5 58 22 52 22 L46 31 Z" fill={p.reindeer} />
-        {/* 饱满舒展鹿角 */}
-        <path
-          d="M50 13 L47 2 M48 8 L42 5 M54 12 L58 2 M56 7 L62 5"
-          stroke={p.antler}
-          strokeWidth="1.9"
-          strokeLinecap="round"
-        />
-        {/* 腾空四蹄 */}
-        <path
-          d="M17 37 L6 48 M23 39 L16 52 M39 35 L50 45 M43 32 L57 39"
-          stroke={p.reindeer}
-          strokeWidth="3"
-          strokeLinecap="round"
-        />
-        {/* 红色项圈与金铃 */}
-        <path d="M41 23 L48 27" stroke={p.berry} strokeWidth="3.5" strokeLinecap="round" />
-        <circle cx="48.5" cy="28" r="2.2" fill={p.gold} />
-        {/* 鲁道夫暖红微光鼻子 */}
-        <circle cx="63" cy="16.5" r="5" fill="rgba(220, 68, 55, 0.32)" />
-        <circle cx="63" cy="16.5" r="2.2" fill={p.berry} />
-        <circle cx="53" cy="15.5" r="1" fill="#2A2018" />
-        <ellipse cx="12" cy="29" rx="3.2" ry="2.2" fill={p.snowTop} />
-      </g>
-    </svg>
+    </div>
   );
 }
 
 /**
- * 底部冬日圣诞树与礼物盒温馨插画带：
- * 适用于主页面底部与导出海报底栏，含覆雪多层北欧松树、发光树顶星、彩灯与 3 个暖色丝带礼物盒。
+ * 底部冬日绘本风景带：覆雪圣诞树、暖色礼物盒与提灯雪人站在起伏雪坡上，
+ * 兼顾主页面底部与 2× 高清导出海报底栏。
  */
 export function ChristmasTreeGiftsScene({
   theme,
@@ -355,142 +327,197 @@ export function ChristmasTreeGiftsScene({
   const p = getChristmasPalette(theme);
 
   return (
-    <div aria-hidden="true" className="pointer-events-none relative w-full overflow-hidden select-none">
+    <div
+      aria-hidden="true"
+      className={[
+        'pointer-events-none relative w-full select-none overflow-hidden',
+        compact ? 'h-[116px] sm:h-[136px]' : 'h-[138px] sm:h-[180px]',
+      ].join(' ')}
+    >
+      {/* 底部柔缓双层雪坡地平线 */}
       <svg
-        viewBox="0 0 960 132"
-        preserveAspectRatio="xMidYMax meet"
-        className={compact ? 'block w-full h-[64px] sm:h-[82px]' : 'block w-full h-[88px] sm:h-[118px]'}
+        viewBox="0 0 960 90"
+        preserveAspectRatio="none"
+        className="absolute inset-x-0 bottom-0 block w-full h-[54px] sm:h-[68px]"
       >
-        {/* 柔缓冬日雪坡地平线 */}
         <path
-          d="M0,112 Q160,86 340,104 T720,98 T960,108 L960,132 L0,132 Z"
-          fill={p.snowShade}
-          opacity={theme.isDark ? 0.16 : 0.45}
+          d="M0,48 Q180,14 380,42 T760,34 T960,46 L960,90 L0,90 Z"
+          fill={p.hillBack}
         />
         <path
-          d="M0,118 Q220,96 480,114 T960,112 L960,132 L0,132 Z"
-          fill={p.snowTop}
-          opacity={theme.isDark ? 0.12 : 0.78}
+          d="M0,62 Q240,30 520,56 T960,52 L960,90 L0,90 Z"
+          fill={p.hillFront}
         />
-
-        {/* ========== 左侧主圣诞树簇 + 礼物盒 ========== */}
-        <g transform="translate(26, 12)">
-          {/* 后景小树 */}
-          <g transform="translate(68, 28)">
-            <rect x="20" y="64" width="6" height="14" rx="1.5" fill={p.reindeerDark} />
-            <polygon points="23,4 4,38 42,38" fill={p.pineLight} />
-            <polygon points="23,24 0,66 46,66" fill={p.pineMid} />
-            <path d="M23,4 L14,20 Q23,24 32,20 Z" fill={p.snowTop} opacity="0.92" />
-            <path d="M12,38 L6,49 Q23,54 40,49 L34,38 Q23,43 12,38 Z" fill={p.snowTop} opacity="0.72" />
-          </g>
-
-          {/* 前景主圣诞树（三层松针 + 树顶金星 + 暖灯挂饰） */}
-          <g transform="translate(8, 6)">
-            <rect x="33" y="88" width="10" height="18" rx="2" fill={p.reindeerDark} />
-            <polygon points="38,14 14,50 62,50" fill={p.pineLight} />
-            <polygon points="38,34 8,72 68,72" fill={p.pineMid} />
-            <polygon points="38,54 2,94 74,94" fill={p.pineDeep} />
-            {/* 枝头覆雪 */}
-            <path d="M38,14 L26,32 Q38,37 50,32 Z" fill={p.snowTop} opacity="0.94" />
-            <path d="M24,48 L15,59 Q38,65 61,59 L52,48 Q38,53 24,48 Z" fill={p.snowTop} opacity="0.82" />
-            <path d="M16,71 L7,82 Q38,89 69,82 L60,71 Q38,77 16,71 Z" fill={p.snowTop} opacity="0.75" />
-            {/* 树顶星芒 */}
-            <circle cx="38" cy="11" r="9" fill={p.goldGlow} />
-            <path
-              d="M38 3 L40.2 8.8 L46 11 L40.2 13.2 L38 19 L35.8 13.2 L30 11 L35.8 8.8 Z"
-              fill={p.gold}
-            />
-            {/* 温暖挂球彩灯 */}
-            <circle cx="30" cy="43" r="2.6" fill={p.berry} />
-            <circle cx="47" cy="46" r="2.4" fill={p.gold} />
-            <circle cx="24" cy="65" r="2.6" fill={p.gold} />
-            <circle cx="41" cy="67" r="2.8" fill={p.berry} />
-            <circle cx="54" cy="64" r="2.3" fill={p.ribbonCream} />
-            <circle cx="20" cy="86" r="2.6" fill={p.berry} />
-            <circle cx="36" cy="87" r="2.5" fill={p.gold} />
-            <circle cx="53" cy="85" r="2.8" fill={p.berry} />
-          </g>
-
-          {/* 树下 3 个暖色调丝带礼物盒 */}
-          <g transform="translate(88, 82)">
-            {/* 礼物 1：陶红大礼盒 */}
-            <rect x="0" y="6" width="28" height="22" rx="3" fill={p.giftTerracotta} />
-            <rect x="-2" y="3" width="32" height="6" rx="2" fill={p.berry} />
-            <rect x="11.5" y="3" width="5" height="25" fill={p.ribbonCream} />
-            <path d="M14 3 C9 -4 3 0 11 3 M14 3 C19 -4 25 0 17 3" stroke={p.ribbonCream} strokeWidth="2.2" fill="none" strokeLinecap="round" />
-
-            {/* 礼物 2：松针绿高礼盒 */}
-            <rect x="33" y="0" width="22" height="28" rx="3" fill={p.giftPine} />
-            <rect x="31" y="-2" width="26" height="5.5" rx="2" fill={p.pineLight} />
-            <rect x="42" y="-2" width="4.2" height="30" fill={p.gold} />
-            <path d="M44 -2 C40 -8 35 -5 42 -2 M44 -2 C48 -8 53 -5 46 -2" stroke={p.gold} strokeWidth="2" fill="none" strokeLinecap="round" />
-
-            {/* 礼物 3：暖金小方盒 */}
-            <rect x="60" y="10" width="20" height="18" rx="2.5" fill={p.giftMustard} />
-            <rect x="68" y="10" width="4" height="18" fill={p.berry} />
-            <rect x="60" y="17" width="20" height="3.5" fill={p.berry} />
-            <path d="M70 10 C66 5 62 8 68 10 M70 10 C74 5 78 8 72 10" stroke={p.berry} strokeWidth="1.8" fill="none" strokeLinecap="round" />
-          </g>
-        </g>
-
-        {/* ========== 中央点缀小雪星与暖冬寄语感微粒 ========== */}
-        <g opacity="0.65">
-          <path d="M412 86 L414 91 L419 93 L414 95 L412 100 L410 95 L405 93 L410 91 Z" fill={p.gold} />
-          <path d="M548 80 L549.6 84 L553.5 85.6 L549.6 87.2 L548 91 L546.4 87.2 L542.5 85.6 L546.4 84 Z" fill={p.gold} />
-          <circle cx="478" cy="96" r="2" fill={p.berry} opacity="0.7" />
-        </g>
-
-        {/* ========== 右侧对称呼应圣诞树 + 礼物盒 ========== */}
-        <g transform="translate(762, 16)">
-          {/* 礼物盒（左偏，平衡画面） */}
-          <g transform="translate(0, 78)">
-            <rect x="0" y="8" width="24" height="20" rx="3" fill={p.giftMustard} />
-            <rect x="10" y="8" width="4" height="20" fill={p.berry} />
-            <rect x="0" y="16" width="24" height="3.6" fill={p.berry} />
-            <path d="M12 8 C8 2 4 5 10 8 M12 8 C16 2 20 5 14 8" stroke={p.berry} strokeWidth="2" fill="none" strokeLinecap="round" />
-
-            <rect x="29" y="3" width="25" height="25" rx="3" fill={p.giftTerracotta} />
-            <rect x="27" y="1" width="29" height="5.5" rx="2" fill={p.berry} />
-            <rect x="39.5" y="1" width="4.4" height="27" fill={p.ribbonCream} />
-            <path d="M41.7 1 C37 -5 32 -2 39 1 M41.7 1 C46 -5 51 -2 44 1" stroke={p.ribbonCream} strokeWidth="2" fill="none" strokeLinecap="round" />
-          </g>
-
-          {/* 右侧主松树 */}
-          <g transform="translate(62, 8)">
-            <rect x="30" y="82" width="9" height="16" rx="2" fill={p.reindeerDark} />
-            <polygon points="34.5,12 13,46 56,46" fill={p.pineLight} />
-            <polygon points="34.5,31 7,67 62,67" fill={p.pineMid} />
-            <polygon points="34.5,50 2,86 67,86" fill={p.pineDeep} />
-            <path d="M34.5,12 L24,28 Q34.5,33 45,28 Z" fill={p.snowTop} opacity="0.94" />
-            <path d="M22,44 L14,55 Q34.5,61 55,55 L47,44 Q34.5,49 22,44 Z" fill={p.snowTop} opacity="0.8" />
-            <circle cx="34.5" cy="9.5" r="8" fill={p.goldGlow} />
-            <path
-              d="M34.5 2 L36.5 7.5 L42 9.5 L36.5 11.5 L34.5 17 L32.5 11.5 L27 9.5 L32.5 7.5 Z"
-              fill={p.gold}
-            />
-            <circle cx="26" cy="40" r="2.4" fill={p.gold} />
-            <circle cx="43" cy="42" r="2.5" fill={p.berry} />
-            <circle cx="22" cy="61" r="2.5" fill={p.berry} />
-            <circle cx="45" cy="62" r="2.4" fill={p.gold} />
-            <circle cx="32" cy="78" r="2.6" fill={p.gold} />
-            <circle cx="50" cy="77" r="2.4" fill={p.berry} />
-          </g>
-
-          {/* 最右小松树 */}
-          <g transform="translate(132, 34)">
-            <rect x="17" y="56" width="6" height="12" rx="1.5" fill={p.reindeerDark} />
-            <polygon points="20,4 4,34 36,34" fill={p.pineLight} />
-            <polygon points="20,22 0,58 40,58" fill={p.pineMid} />
-            <path d="M20,4 L12,18 Q20,22 28,18 Z" fill={p.snowTop} opacity="0.9" />
-          </g>
-        </g>
       </svg>
+
+      {/* 左侧景致：绘本水粉大圣诞树 + 树下红绿礼物盒 */}
+      <div className="absolute bottom-1 left-2 sm:left-6 flex items-end gap-0.5 sm:gap-1.5 z-10">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/christmas/christmas-tree.png"
+          alt=""
+          loading="eager"
+          decoding="sync"
+          className={
+            compact
+              ? 'h-[104px] sm:h-[124px] w-auto object-contain drop-shadow-[0_4px_8px_rgba(40,30,20,0.16)]'
+              : 'h-[126px] sm:h-[168px] w-auto object-contain drop-shadow-[0_5px_12px_rgba(40,30,20,0.18)]'
+          }
+        />
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/christmas/ornament-gift-red.png"
+          alt=""
+          loading="eager"
+          decoding="sync"
+          className={
+            compact
+              ? '-ml-4 mb-1.5 h-8 sm:h-10 w-auto object-contain drop-shadow-xs'
+              : '-ml-5 mb-2 h-10 sm:h-13 w-auto object-contain drop-shadow-sm'
+          }
+        />
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/christmas/ornament-gift-green.png"
+          alt=""
+          loading="eager"
+          decoding="sync"
+          className={
+            compact
+              ? '-ml-1.5 mb-1.5 h-7 sm:h-9 w-auto object-contain drop-shadow-xs'
+              : '-ml-2 mb-2 h-9 sm:h-12 w-auto object-contain drop-shadow-sm'
+          }
+        />
+      </div>
+
+      {/* 中央静谧雪夜星芒与精致小雪花 */}
+      <div className="hidden sm:flex absolute inset-x-0 bottom-8 justify-center items-center gap-12 opacity-65 z-10">
+        <SnowflakeCrystal size={16} color={p.flakeStroke} />
+        <svg viewBox="0 0 24 24" className="h-4 w-4">
+          <path
+            d="M12 2 L14 10 L22 12 L14 14 L12 22 L10 14 L2 12 L10 10 Z"
+            fill={p.gold}
+          />
+        </svg>
+        <SnowflakeCrystal size={14} color={p.flakeStroke} />
+      </div>
+
+      {/* 右侧景致：提灯暖帽雪人 + 礼盒 + 呼应圣诞树 */}
+      <div className="absolute bottom-1 right-2 sm:right-6 flex items-end gap-0.5 sm:gap-1.5 z-10">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/christmas/snowman.svg"
+          alt=""
+          loading="eager"
+          decoding="sync"
+          className={
+            compact
+              ? 'mb-1 h-[74px] sm:h-[90px] w-auto object-contain drop-shadow-[0_4px_8px_rgba(40,30,20,0.16)]'
+              : 'mb-1.5 h-[88px] sm:h-[118px] w-auto object-contain drop-shadow-[0_5px_10px_rgba(40,30,20,0.18)]'
+          }
+        />
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/christmas/ornament-gift-red.png"
+          alt=""
+          loading="eager"
+          decoding="sync"
+          className={
+            compact
+              ? '-ml-2 mb-1.5 h-7 sm:h-8 w-auto object-contain drop-shadow-xs'
+              : '-ml-2 mb-2 h-8 sm:h-11 w-auto object-contain drop-shadow-sm'
+          }
+        />
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/christmas/christmas-tree.png"
+          alt=""
+          loading="eager"
+          decoding="sync"
+          className={
+            compact
+              ? '-ml-3 h-[92px] sm:h-[110px] w-auto object-contain drop-shadow-[0_4px_8px_rgba(40,30,20,0.16)]'
+              : '-ml-4 h-[112px] sm:h-[148px] w-auto object-contain drop-shadow-[0_5px_12px_rgba(40,30,20,0.18)]'
+          }
+        />
+      </div>
     </div>
   );
 }
 
 /**
- * 静态海报专用雪花与星芒矢量底纹（专供 PNG 截图捕获，确保导出的圣诞海报自带精致飘雪感）。
+ * 严格 1:1 等比六角冰晶雪花矢量图标（绝不会被拉伸成椭圆）。
+ */
+export function SnowflakeCrystal({
+  size = 18,
+  color = '#9BB4CA',
+  coreColor = '#FFFFFF',
+  detailed = true,
+  className = '',
+}: {
+  size?: number;
+  color?: string;
+  coreColor?: string;
+  detailed?: boolean;
+  className?: string;
+}) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 32 32"
+      fill="none"
+      aria-hidden="true"
+      className={className}
+    >
+      {[0, 60, 120, 180, 240, 300].map((angle) => (
+        <g key={angle} transform={`rotate(${angle} 16 16)`}>
+          {/* 主冰晶射线 */}
+          <line
+            x1="16"
+            y1="16"
+            x2="16"
+            y2="3"
+            stroke={color}
+            strokeWidth={detailed ? '1.45' : '1.6'}
+            strokeLinecap="round"
+          />
+          {/* 外侧分叉人字晶枝 */}
+          <path
+            d="M12.6 7.4 L16 10.2 L19.4 7.4"
+            stroke={color}
+            strokeWidth={detailed ? '1.25' : '1.35'}
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+          {/* 内侧小晶枝 */}
+          {detailed && (
+            <path
+              d="M13.6 11.6 L16 13.6 L18.4 11.6"
+              stroke={color}
+              strokeWidth="1.05"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          )}
+        </g>
+      ))}
+      {/* 晶莹六角雪心 */}
+      <circle
+        cx="16"
+        cy="16"
+        r={detailed ? '2.2' : '1.8'}
+        fill={coreColor}
+        stroke={color}
+        strokeWidth="1.1"
+      />
+    </svg>
+  );
+}
+
+/**
+ * 静态海报专用六角晶莹雪花背景层：
+ * 每朵雪花均以独立 1:1 像素尺寸 SVG 精确定位，在任何长图/宽屏海报下都保持完美六角雪花形态，绝不拉伸变形。
  */
 export function PosterWinterSnowOverlay({
   theme,
@@ -498,62 +525,83 @@ export function PosterWinterSnowOverlay({
   theme: ThemeVisualSpec;
 }) {
   const p = getChristmasPalette(theme);
-  const flakes = [
-    { x: 6, y: 4, r: 3.5, kind: 'crystal' },
-    { x: 18, y: 11, r: 2.2, kind: 'dot' },
-    { x: 34, y: 5, r: 2.8, kind: 'star' },
-    { x: 52, y: 8, r: 3.2, kind: 'crystal' },
-    { x: 74, y: 4, r: 2.5, kind: 'dot' },
-    { x: 91, y: 9, r: 3.8, kind: 'crystal' },
-    { x: 11, y: 27, r: 2.4, kind: 'dot' },
-    { x: 88, y: 24, r: 2.6, kind: 'star' },
-    { x: 4, y: 48, r: 3.2, kind: 'crystal' },
-    { x: 95, y: 44, r: 2.5, kind: 'dot' },
-    { x: 15, y: 69, r: 2.4, kind: 'star' },
-    { x: 92, y: 67, r: 3.4, kind: 'crystal' },
-    { x: 8, y: 86, r: 2.8, kind: 'dot' },
-    { x: 48, y: 92, r: 2.4, kind: 'star' },
-    { x: 84, y: 88, r: 3.2, kind: 'crystal' },
+
+  const flakes: Array<{
+    left: string;
+    top: string;
+    size: number;
+    rotate: number;
+    opacity: number;
+    kind: 'crystal' | 'mini' | 'star';
+  }> = [
+    { left: '3%', top: '2.2%', size: 24, rotate: 12, opacity: 0.62, kind: 'crystal' },
+    { left: '15%', top: '6.5%', size: 15, rotate: 28, opacity: 0.48, kind: 'mini' },
+    { left: '31%', top: '1.8%', size: 18, rotate: 6, opacity: 0.52, kind: 'crystal' },
+    { left: '47%', top: '4.4%', size: 12, rotate: 0, opacity: 0.55, kind: 'star' },
+    { left: '63%', top: '2.5%', size: 22, rotate: 20, opacity: 0.56, kind: 'crystal' },
+    { left: '84%', top: '1.6%', size: 16, rotate: 35, opacity: 0.5, kind: 'mini' },
+    { left: '94%', top: '5.8%', size: 24, rotate: 15, opacity: 0.6, kind: 'crystal' },
+
+    { left: '1.8%', top: '19%', size: 20, rotate: 24, opacity: 0.52, kind: 'crystal' },
+    { left: '95.5%', top: '17%', size: 15, rotate: 10, opacity: 0.48, kind: 'mini' },
+    { left: '4%', top: '34%', size: 13, rotate: 0, opacity: 0.5, kind: 'star' },
+    { left: '94.2%', top: '32%', size: 22, rotate: 18, opacity: 0.55, kind: 'crystal' },
+    { left: '2.4%', top: '49%', size: 24, rotate: 30, opacity: 0.54, kind: 'crystal' },
+    { left: '96%', top: '47%', size: 16, rotate: 8, opacity: 0.46, kind: 'mini' },
+    { left: '3.2%', top: '64%', size: 16, rotate: 22, opacity: 0.48, kind: 'mini' },
+    { left: '94.8%', top: '62%', size: 12, rotate: 0, opacity: 0.52, kind: 'star' },
+    { left: '2%', top: '79%', size: 22, rotate: 14, opacity: 0.56, kind: 'crystal' },
+    { left: '95%', top: '77%', size: 20, rotate: 26, opacity: 0.52, kind: 'crystal' },
+
+    { left: '14%', top: '89%', size: 18, rotate: 19, opacity: 0.52, kind: 'crystal' },
+    { left: '38%', top: '92%', size: 13, rotate: 0, opacity: 0.5, kind: 'star' },
+    { left: '61%', top: '91%', size: 16, rotate: 32, opacity: 0.48, kind: 'mini' },
+    { left: '83%', top: '88.5%', size: 22, rotate: 11, opacity: 0.55, kind: 'crystal' },
   ];
 
   return (
-    <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden z-0">
+    <div
+      aria-hidden="true"
+      className="pointer-events-none absolute inset-0 overflow-hidden z-0 select-none"
+    >
       {/* 顶部柔和冬日初雪晕染 */}
       <div
         style={{
           background: theme.isDark
-            ? 'linear-gradient(180deg, rgba(234, 195, 120, 0.1) 0%, rgba(162, 188, 212, 0.05) 18%, transparent 42%)'
-            : 'linear-gradient(180deg, rgba(186, 206, 222, 0.34) 0%, rgba(212, 154, 58, 0.06) 20%, transparent 42%)',
+            ? 'linear-gradient(180deg, rgba(234, 195, 120, 0.11) 0%, rgba(162, 188, 212, 0.06) 18%, transparent 40%)'
+            : 'linear-gradient(180deg, rgba(186, 206, 224, 0.36) 0%, rgba(212, 154, 58, 0.06) 20%, transparent 40%)',
         }}
         className="absolute inset-x-0 top-0 h-56"
       />
-      <svg
-        viewBox="0 0 100 100"
-        preserveAspectRatio="none"
-        className="absolute inset-0 h-full w-full"
-      >
-        {flakes.map((f, idx) =>
-          f.kind === 'star' ? (
-            <circle
-              key={idx}
-              cx={f.x}
-              cy={f.y}
-              r={f.r * 0.22}
-              fill={p.gold}
-              opacity={theme.isDark ? 0.65 : 0.45}
-            />
+
+      {flakes.map((f, idx) => (
+        <div
+          key={idx}
+          style={{
+            left: f.left,
+            top: f.top,
+            opacity: theme.isDark ? Math.min(0.85, f.opacity + 0.15) : f.opacity,
+            transform: `translate(-50%, -50%) rotate(${f.rotate}deg)`,
+          }}
+          className="absolute"
+        >
+          {f.kind === 'star' ? (
+            <svg width={f.size} height={f.size} viewBox="0 0 24 24" fill="none">
+              <path
+                d="M12 2 L14.2 9.8 L22 12 L14.2 14.2 L12 22 L9.8 14.2 L2 12 L9.8 9.8 Z"
+                fill={p.gold}
+              />
+            </svg>
           ) : (
-            <circle
-              key={idx}
-              cx={f.x}
-              cy={f.y}
-              r={f.r * 0.2}
-              fill={theme.isDark ? p.snowTop : '#B2C4D4'}
-              opacity={theme.isDark ? 0.55 : 0.42}
+            <SnowflakeCrystal
+              size={f.size}
+              color={p.flakeStroke}
+              coreColor={p.flakeCore}
+              detailed={f.kind === 'crystal'}
             />
-          ),
-        )}
-      </svg>
+          )}
+        </div>
+      ))}
     </div>
   );
 }

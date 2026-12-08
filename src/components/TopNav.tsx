@@ -266,17 +266,17 @@ export function TopNav({
       <div
         style={{
           backgroundColor: theme.isDark
-            ? 'rgba(29, 26, 34, 0.94)'
-            : 'rgba(255, 253, 248, 0.94)',
+            ? 'rgba(29, 26, 34, 0.96)'
+            : 'rgba(255, 253, 248, 0.96)',
           borderColor: theme.borderColor,
           color: theme.pageText,
         }}
-        className="fixed inset-x-0 bottom-0 z-30 flex md:hidden items-center justify-around border-t px-2.5 pt-2 pb-safe backdrop-blur-md shadow-[0_-6px_24px_rgba(0,0,0,0.08)]"
+        className="fixed inset-x-0 bottom-0 z-30 flex md:hidden items-center justify-around border-t px-2 pt-2 pb-safe backdrop-blur-md shadow-[0_-6px_24px_rgba(0,0,0,0.08)]"
       >
         <button
           type="button"
           onClick={onOpenMobileSidebar}
-          className="flex flex-col items-center gap-0.5 px-2.5 py-1 text-[11px] font-medium active:scale-95"
+          className="flex min-w-[56px] flex-col items-center gap-0.5 px-2 py-1.5 text-xs font-medium active:scale-95"
         >
           <Layers className="h-5 w-5" style={{ color: theme.accentColor }} />
           <span>榜单栏</span>
@@ -285,19 +285,19 @@ export function TopNav({
         <button
           type="button"
           onClick={onOpenRuleBuilder}
-          className="flex flex-col items-center gap-0.5 px-2.5 py-1 text-[11px] font-medium active:scale-95"
+          className="flex min-w-[56px] flex-col items-center gap-0.5 px-2 py-1.5 text-xs font-medium active:scale-95"
         >
           <Plus className="h-5 w-5" style={{ color: theme.mutedText }} />
-          <span>新增之最</span>
+          <span>新增</span>
         </button>
 
         <button
           type="button"
           onClick={() => setShowThemePopover(true)}
-          className="flex flex-col items-center gap-0.5 px-2.5 py-1 text-[11px] font-medium active:scale-95"
+          className="flex min-w-[56px] flex-col items-center gap-0.5 px-2 py-1.5 text-xs font-medium active:scale-95"
         >
           <Sparkles className="h-5 w-5" style={{ color: theme.mutedText }} />
-          <span>换风格</span>
+          <span>皮肤</span>
         </button>
 
         <button
@@ -307,7 +307,7 @@ export function TopNav({
             backgroundColor: theme.accentColor,
             color: theme.isDark ? '#131116' : '#FFFDF8',
           }}
-          className="inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-semibold shadow-sm active:scale-95"
+          className="inline-flex h-10 items-center gap-1.5 rounded-full px-4 text-sm font-semibold shadow-sm active:scale-95"
         >
           <Download className="h-4 w-4" />
           <span>导出海报</span>
