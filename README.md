@@ -11,7 +11,7 @@
 
 ## 本地运行
 
-### 使用 Bun（推荐本机运行）
+### 使用 Bun
 ```bash
 bun install
 bun run dev:bun
@@ -30,16 +30,3 @@ npm run dev
 ```bash
 bun test
 ```
-
-## 部署到 Netlify（免费）
-
-本项目已内置 [netlify.toml](./netlify.toml)，无需配置任何环境变量或 API Key：
-
-1. 在 GitHub 创建一个新仓库（Public 或 Private 均可）。
-2. 将本地仓库推送到 GitHub：
-   ```bash
-   git remote add origin https://github.com/<你的用户名>/<仓库名>.git
-   git push -u origin main
-   ```
-3. 登录 [Netlify](https://app.netlify.com/) → 点击 **Add new site** → **Import an existing project** → 选择 **GitHub** 并选中刚创建的仓库。
-4. Netlify 会自动读取 `netlify.toml`（构建命令 `npm run build`、发布目录 `.next`、Node 20），直接点击 **Deploy**，约 1~2 分钟即可获得免费 HTTPS 网址上线！
