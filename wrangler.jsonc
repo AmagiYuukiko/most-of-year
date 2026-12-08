@@ -8,6 +8,11 @@
     "directory": ".open-next/assets",
     "binding": "ASSETS"
   },
+  // Custom domains: Cloudflare creates the DNS records and certificates on deploy
+  "routes": [
+    { "pattern": "most-of-year.cc", "custom_domain": true },
+    { "pattern": "www.most-of-year.cc", "custom_domain": true }
+  ],
   "services": [
     {
       // Self-reference service binding, the service name must match the worker name
