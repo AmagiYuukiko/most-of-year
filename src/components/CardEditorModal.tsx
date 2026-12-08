@@ -984,18 +984,26 @@ export function CardEditorModal({
             </button>
           )}
 
-          <button
-            type="button"
-            onClick={onClose}
-            style={{
-              backgroundColor: theme.accentColor,
-              color: theme.isDark ? '#131116' : '#FFFDF8',
-            }}
-            className="inline-flex items-center gap-1.5 rounded-full px-6 py-2.5 text-sm font-semibold shadow-sm active:scale-95"
-          >
-            <Check className="h-4 w-4" />
-            完成保存
-          </button>
+          <div className="flex items-center gap-3">
+            <span
+              style={{ color: theme.mutedText }}
+              className="hidden sm:inline text-[11px]"
+            >
+              不用一次填完 · 改动自动保存本机
+            </span>
+            <button
+              type="button"
+              onClick={onClose}
+              style={{
+                backgroundColor: theme.accentColor,
+                color: theme.isDark ? '#131116' : '#FFFDF8',
+              }}
+              className="inline-flex items-center gap-1.5 rounded-full px-6 py-2.5 text-sm font-semibold shadow-sm active:scale-95"
+            >
+              <Check className="h-4 w-4" />
+              完成保存
+            </button>
+          </div>
         </div>
       </div>
     </div>

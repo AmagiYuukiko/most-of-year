@@ -213,7 +213,7 @@ export function OnboardingGate({
                 {liveMasthead}
               </h1>
               <p style={{ color: theme.mutedText }} className="text-xs sm:text-sm">
-                先写下你的署名，再挑一份顺手的起点榜单——之后在左侧工作栏随时可以换榜或混搭。
+                先写下署名、挑一份顺手的起点榜单——不用一次填完，内容会自动存在本机，随时回来接着写。
               </p>
             </div>
 

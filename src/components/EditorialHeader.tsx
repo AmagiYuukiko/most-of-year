@@ -1,7 +1,7 @@
 'use client';
 
-import { useState } from 'react';
-import { Pencil, Sparkles, Wand2 } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { CheckCircle2, Pencil, Sparkles, Wand2 } from 'lucide-react';
 import type { AnnualBoard } from '@/types/superlative';
 import type { ThemeVisualSpec } from '@/lib/themes';
 
@@ -10,6 +10,7 @@ interface EditorialHeaderProps {
   theme: ThemeVisualSpec;
   filledCount: number;
   totalCount: number;
+  storageStatus: 'ok' | 'degraded';
   onUpdateMeta: (
     patch: Partial<Pick<AnnualBoard, 'boardTitle' | 'authorName' | 'bio'>>,
   ) => void;
@@ -21,13 +22,40 @@ export function EditorialHeader({
   theme,
   filledCount,
   totalCount,
+  storageStatus,
   onUpdateMeta,
   onLoadDemo,
 }: EditorialHeaderProps) {
   const [editingMeta, setEditingMeta] = useState(false);
+  const [justSaved, setJustSaved] = useState(false);
+  const prevUpdatedAtRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    if (prevUpdatedAtRef.current === null) {
+      prevUpdatedAtRef.current = board.updatedAt;
+      return;
+    }
+    if (board.updatedAt !== prevUpdatedAtRef.current) {
+      prevUpdatedAtRef.current = board.updatedAt;
+      setJustSaved(true);
+      const timer = setTimeout(() => setJustSaved(false), 2600);
+      return () => clearTimeout(timer);
+    }
+  }, [board.updatedAt]);
 
   const progress = totalCount > 0 ? Math.round((filledCount / totalCount) * 100) : 0;
   const hasAuthor = Boolean(board.authorName?.trim());
+
+  const saveHintText =
+    storageStatus === 'degraded'
+      ? '无痕模式 · 记得导出 JSON 备份'
+      : justSaved
+        ? '刚已自动保存 · 下次接着填'
+        : filledCount === 0
+          ? '不用一次填完 · 随写随存本机'
+          : filledCount < totalCount
+            ? '已自动存本机 · 下次打开接着填'
+            : '已全部自动存本机';
 
   return (
     <header
@@ -189,30 +217,49 @@ export function EditorialHeader({
               backgroundColor: theme.surfaceBg,
               borderColor: theme.borderColor,
             }}
-            className="flex items-center gap-3 rounded-2xl border px-3.5 py-2"
+            className="flex flex-col gap-1.5 rounded-2xl border px-3.5 py-2"
           >
-            <div>
-              <div
-                style={{ color: theme.mutedText }}
-                className="font-mono-meta text-[10px] uppercase"
-              >
-                策展进度
+            <div className="flex items-center justify-between gap-3">
+              <div className="flex items-baseline gap-1.5">
+                <span
+                  style={{ color: theme.mutedText }}
+                  className="font-mono-meta text-[10px] uppercase"
+                >
+                  策展进度
+                </span>
+                <span className="text-xs sm:text-sm font-bold">
+                  {filledCount} <span className="font-normal opacity-60">/ {totalCount}</span>
+                </span>
               </div>
-              <div className="text-xs sm:text-sm font-bold">
-                {filledCount} <span className="font-normal opacity-60">/ {totalCount}</span>
+              <div
+                style={{ backgroundColor: theme.surfaceAltBg }}
+                className="h-2 w-16 sm:w-20 overflow-hidden rounded-full"
+              >
+                <div
+                  style={{
+                    width: `${progress}%`,
+                    backgroundColor: theme.accentColor,
+                  }}
+                  className="h-full rounded-full transition-all duration-300"
+                />
               </div>
             </div>
+
             <div
-              style={{ backgroundColor: theme.surfaceAltBg }}
-              className="h-2 w-16 sm:w-20 overflow-hidden rounded-full"
+              style={{
+                color:
+                  storageStatus === 'degraded'
+                    ? '#B45309'
+                    : justSaved
+                      ? theme.isDark
+                        ? '#7AE3B8'
+                        : '#2E6B4E'
+                      : theme.mutedText,
+              }}
+              className="flex items-center gap-1 text-[11px] font-medium transition-colors"
             >
-              <div
-                style={{
-                  width: `${progress}%`,
-                  backgroundColor: theme.accentColor,
-                }}
-                className="h-full rounded-full transition-all duration-300"
-              />
+              <CheckCircle2 className="h-3 w-3 shrink-0 opacity-85" />
+              <span>{saveHintText}</span>
             </div>
           </div>
         </div>

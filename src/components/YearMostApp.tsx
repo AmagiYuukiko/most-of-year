@@ -275,7 +275,7 @@ export function YearMostApp() {
                   style={{ color: theme.accentColor }}
                 />
                 <span className="truncate sm:whitespace-normal">
-                  点刊头可改标题与署名 · 点卡片可联网搜封面或传图 · 侧边「榜单栏」可随时切换 9 套年度榜单
+                  点刊头改标题与署名 · 点卡片随写随存，不用一次填完下次接着写 · 左侧「榜单栏」可切换 9 套榜单
                 </span>
               </div>
               <button
@@ -294,6 +294,7 @@ export function YearMostApp() {
             theme={theme}
             filledCount={filledCount}
             totalCount={board.cards.length}
+            storageStatus={storageStatus}
             onUpdateMeta={updateBoardMeta}
             onLoadDemo={loadShowcaseDemo}
           />
