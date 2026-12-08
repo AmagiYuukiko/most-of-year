@@ -1,14 +1,18 @@
 {
-  "name": "year-most-2026",
+  "name": "most-of-year",
   "version": "1.0.0",
   "private": true,
   "scripts": {
     "dev": "next dev --port 3026",
-    "build": "next build",
+    "build": "opennextjs-cloudflare build",
+    "build:next": "next build",
     "start": "next start --port 3026",
     "dev:bun": "bun --bun next dev --port 3026",
     "build:bun": "bun --bun next build",
     "start:bun": "bun --bun next start --port 3026",
+    "preview": "opennextjs-cloudflare build && opennextjs-cloudflare preview",
+    "deploy": "opennextjs-cloudflare build && opennextjs-cloudflare deploy",
+    "cf-typegen": "wrangler types --env-interface CloudflareEnv cloudflare-env.d.ts",
     "typecheck": "tsc --noEmit",
     "test": "bun test"
   },
@@ -16,6 +20,7 @@
     "@dnd-kit/core": "^6.3.1",
     "@dnd-kit/sortable": "^10.0.0",
     "@dnd-kit/utilities": "^3.2.2",
+    "@opennextjs/cloudflare": "^1.20.20",
     "framer-motion": "^12.0.0",
     "idb": "^8.0.2",
     "lucide-react": "^0.475.0",
@@ -32,6 +37,7 @@
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
     "tailwindcss": "^4.0.0",
-    "typescript": "^5.7.0"
+    "typescript": "^5.7.0",
+    "wrangler": "^4.171.1"
   }
 }
