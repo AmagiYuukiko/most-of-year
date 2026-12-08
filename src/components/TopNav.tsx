@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import type { SeasonalThemeId, ThemeId } from '@/types/superlative';
 import { THEME_LIST, type ThemeVisualSpec } from '@/lib/themes';
+import { useBackdropClose } from '@/lib/ui/use-backdrop-close';
 
 interface TopNavProps {
   year: number;
@@ -46,6 +47,7 @@ export function TopNav({
   onClearFilled,
 }: TopNavProps) {
   const [showThemePopover, setShowThemePopover] = useState(false);
+  const themePopoverBackdropClose = useBackdropClose(() => setShowThemePopover(false));
 
   const yearChoices = Array.from(new Set([2027, 2026, 2025, ...savedYears])).sort(
     (a, b) => b - a,
@@ -318,7 +320,7 @@ export function TopNav({
       {showThemePopover && (
         <div
           className="fixed inset-0 z-50 flex items-end bg-black/45 md:hidden backdrop-blur-[2px]"
-          onClick={() => setShowThemePopover(false)}
+          {...themePopoverBackdropClose}
         >
           <div
             onClick={(e) => e.stopPropagation()}

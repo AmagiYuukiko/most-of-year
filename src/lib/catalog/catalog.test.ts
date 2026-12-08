@@ -6,6 +6,7 @@ import {
 } from './adapters';
 import {
   ALLOWED_IMAGE_HOSTS,
+  extractDirectImageUrl,
   isAllowedImageHost,
   toProxyImageUrl,
   validateProxyImageUrl,
@@ -395,6 +396,16 @@ describe('validateProxyImageUrl', () => {
     expect(toProxyImageUrl()).toBeUndefined();
     expect(toProxyImageUrl('   ')).toBeUndefined();
   });
+
+  test('extractDirectImageUrl 仅还原合法白名单图片地址', () => {
+    const raw = 'https://lain.bgm.tv/pic/cover/l/abc.jpg';
+    expect(extractDirectImageUrl(`/api/image-proxy?url=${encodeURIComponent(raw)}`)).toBe(raw);
+    expect(
+      extractDirectImageUrl(`/api/image-proxy?url=${encodeURIComponent('http://127.0.0.1/x.jpg')}`),
+    ).toBeUndefined();
+    expect(extractDirectImageUrl('https://lain.bgm.tv/pic/cover/l/abc.jpg')).toBeUndefined();
+    expect(extractDirectImageUrl(undefined)).toBeUndefined();
+  });
 });
 
 /* -------------------------------------------------------------------------- */
@@ -618,9 +629,65 @@ describe('GET /api/image-proxy', () => {
 
     expect(response.status).toBe(200);
     expect(response.headers.get('Content-Type')).toBe('image/png');
-    expect(response.headers.get('Cache-Control')).toBe('public, max-age=86400');
+    expect(response.headers.get('Cache-Control')).toContain('public, max-age=86400');
     expect(response.headers.get('X-Content-Type-Options')).toBe('nosniff');
     expect(new Uint8Array(await response.arrayBuffer())).toEqual(bytes);
+    // 必须使用 manual 而非 error，避免旧 compatibility_date 的 Cloudflare Workers 抛 TypeError 全线 502
+    expect(fetchCalls[0]?.init.redirect).toBe('manual');
+  });
+
+  test('允许白名单内的 302 重定向（如 Open Library -> archive.org）', async () => {
+    const pngBytes = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+    installMock((url) => {
+      if (url.hostname === 'covers.openlibrary.org') {
+        return new Response(null, {
+          status: 302,
+          headers: {
+            Location: 'https://ia800100.us.archive.org/covers/12345-L.png',
+          },
+        });
+      }
+      if (url.hostname === 'ia800100.us.archive.org') {
+        return new Response(pngBytes, {
+          status: 200,
+          headers: {
+            'Content-Type': 'application/octet-stream',
+          },
+        });
+      }
+      return new Response('unexpected', { status: 500 });
+    });
+
+    const target = encodeURIComponent('https://covers.openlibrary.org/b/id/12345-L.jpg');
+    const response = await imageProxyRoute(
+      new Request(`http://localhost/api/image-proxy?url=${target}`),
+    );
+
+    expect(response.status).toBe(200);
+    expect(response.headers.get('Content-Type')).toBe('image/png');
+    expect(fetchCalls).toHaveLength(2);
+  });
+
+  test('拒绝跳转到非白名单地址的 302 重定向（防 SSRF 绕过）', async () => {
+    installMock((url) => {
+      if (url.hostname === 'lain.bgm.tv') {
+        return new Response(null, {
+          status: 302,
+          headers: {
+            Location: 'http://127.0.0.1/secret',
+          },
+        });
+      }
+      return new Response('should never be fetched', { status: 200 });
+    });
+
+    const target = encodeURIComponent('https://lain.bgm.tv/pic/cover/l/abc.jpg');
+    const response = await imageProxyRoute(
+      new Request(`http://localhost/api/image-proxy?url=${target}`),
+    );
+
+    expect(response.status).toBe(502);
+    expect(fetchCalls).toHaveLength(1);
   });
 
   test('上游非图片内容返回 415', async () => {

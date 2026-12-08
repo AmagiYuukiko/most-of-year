@@ -20,6 +20,7 @@ import type { AnnualBoard, SeasonalThemeId, SuperlativeCard, ThemeId } from '@/t
 import { formatCardPrompt } from '@/lib/rules/catalog-rules';
 import { THEMES, THEME_LIST, type ThemeVisualSpec } from '@/lib/themes';
 import { sanitizeExportPayload } from '@/lib/storage/db';
+import { useBackdropClose } from '@/lib/ui/use-backdrop-close';
 import {
   computeBentoMasonryLayout,
   type MasonryInputItem,
@@ -232,8 +233,9 @@ export function ExportStudioModal({
   const [includeSeasonalDecor, setIncludeSeasonalDecor] = useState(
     seasonalTheme === 'christmas-snow',
   );
-  const [showFooterSignature, setShowFooterSignature] = useState(true);
+  const [showQrCode, setShowQrCode] = useState(true);
   const [spotlightCardId, setSpotlightCardId] = useState<string>('');
+  const backdropClose = useBackdropClose(onClose);
   const [exporting, setExporting] = useState(false);
   const [exportSuccess, setExportSuccess] = useState(false);
   const [previewContainerWidth, setPreviewContainerWidth] = useState(760);
@@ -301,7 +303,7 @@ export function ExportStudioModal({
     onlyFilled,
     balanceBottom,
     includeSeasonalDecor,
-    showFooterSignature,
+    showQrCode,
     spotlightCardId,
     board.cards.length,
   ]);
@@ -459,7 +461,7 @@ export function ExportStudioModal({
   return (
     <div
       className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/55 p-0 sm:p-4 backdrop-blur-xs"
-      onClick={onClose}
+      {...backdropClose}
     >
       <div
         role="dialog"
@@ -677,7 +679,7 @@ export function ExportStudioModal({
                 </label>
               )}
               <label className="flex min-h-[40px] lg:min-h-0 items-center justify-between gap-3 rounded-xl px-1 py-1 text-sm lg:text-xs cursor-pointer">
-                <span>圣诞初雪版（积雪+雪橇+雪人）</span>
+                <span>圣诞初雪版（季节限定）</span>
                 <input
                   type="checkbox"
                   checked={includeSeasonalDecor}
@@ -686,11 +688,11 @@ export function ExportStudioModal({
                 />
               </label>
               <label className="flex min-h-[40px] lg:min-h-0 items-center justify-between gap-3 rounded-xl px-1 py-1 text-sm lg:text-xs cursor-pointer">
-                <span>显示底部年份特刊与网站二维码</span>
+                <span>显示网站二维码</span>
                 <input
                   type="checkbox"
-                  checked={showFooterSignature}
-                  onChange={(e) => setShowFooterSignature(e.target.checked)}
+                  checked={showQrCode}
+                  onChange={(e) => setShowQrCode(e.target.checked)}
                   className="h-5 w-5 lg:h-4 lg:w-4 accent-[#C65336] shrink-0"
                 />
               </label>
@@ -925,27 +927,27 @@ export function ExportStudioModal({
                     </div>
                   )}
 
-                  {showFooterSignature && (
-                    <footer
-                      style={{
-                        borderColor: posterTheme.borderColor,
-                        color: posterTheme.mutedText,
-                      }}
-                      className="relative z-10 mt-5 pt-4 border-t flex items-center justify-between gap-4"
-                    >
-                      <div className="min-w-0 space-y-1">
-                        <div
-                          style={{ color: posterTheme.pageText }}
-                          className="font-editorial text-sm font-bold tracking-tight"
-                        >
-                          MOST · {board.year} 年度特刊
-                        </div>
-                        <div className="font-mono-meta text-[11px] opacity-85">
-                          {board.year} EDITION · {cardsToRender.length} ENTRIES
-                        </div>
+                  <footer
+                    style={{
+                      borderColor: posterTheme.borderColor,
+                      color: posterTheme.mutedText,
+                    }}
+                    className="relative z-10 mt-5 pt-4 border-t flex items-center justify-between gap-4"
+                  >
+                    <div className="min-w-0 space-y-1">
+                      <div
+                        style={{ color: posterTheme.pageText }}
+                        className="font-editorial text-sm font-bold tracking-tight"
+                      >
+                        MOST · {board.year} 年度特刊
                       </div>
+                      <div className="font-mono-meta text-[11px] opacity-85">
+                        {board.year} EDITION · {cardsToRender.length} ENTRIES
+                      </div>
+                    </div>
 
-                      {/* 右侧引导扫码区：真实可扫二维码 + 简洁指引小字 */}
+                    {/* 右侧引导扫码区：可选开关控制 */}
+                    {showQrCode && (
                       <div className="flex items-center gap-3 shrink-0">
                         <div className="text-right leading-snug">
                           <div
@@ -963,8 +965,8 @@ export function ExportStudioModal({
                           fgColor="#2A2018"
                         />
                       </div>
-                    </footer>
-                  )}
+                    )}
+                  </footer>
                 </div>
               </div>
             </div>

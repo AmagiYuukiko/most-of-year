@@ -86,6 +86,10 @@ interface BoardState {
     size?: CardSize;
     openEditor?: boolean;
   }) => void;
+  commitDraftCard: (
+    draft: SuperlativeCard,
+    pendingImages?: Record<string, string>,
+  ) => Promise<void>;
   updateCard: (id: string, patch: Partial<SuperlativeCard>) => void;
   deleteCard: (id: string) => void;
   cycleCardSize: (id: string) => void;
@@ -560,6 +564,33 @@ export const useBoardStore = create<BoardState>((set, get) => ({
       activeCardId: openEditor ? newCard.id : get().activeCardId,
     });
     get().showToast('已添加新卡片');
+  },
+
+  commitDraftCard: async (draft, pendingImages) => {
+    const board = get().board;
+    if (!board) return;
+
+    const blobId = draft.image?.source === 'upload' ? draft.image.localBlobId : undefined;
+    if (blobId && pendingImages?.[blobId]) {
+      const dataUrl = pendingImages[blobId]!;
+      const saved = await saveLocalImageBlob(blobId, dataUrl);
+      if (!saved && get().storageStatus === 'ok') {
+        set({ storageStatus: 'degraded' });
+        get().showToast('浏览器本地存储空间不足，照片仅在当前页面临时展示，请尽快导出海报或 JSON 备份');
+      }
+      set({ localImages: { ...get().localImages, [blobId]: dataUrl } });
+    }
+
+    const cardToAppend: SuperlativeCard = {
+      ...draft,
+      order: board.cards.length,
+    };
+    schedulePersist({ ...board, cards: [...board.cards, cardToAppend] }, set, true);
+    set({
+      activeMoodFilter: 'all',
+      activeCardId: null,
+    });
+    get().showToast('已保存并添加到看板');
   },
 
   updateCard: (id, patch) => {

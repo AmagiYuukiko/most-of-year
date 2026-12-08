@@ -11,6 +11,7 @@ import {
   Plus,
   Search,
   Star,
+  Trash2,
   UserRound,
 } from 'lucide-react';
 import type { SuperlativeCard } from '@/types/superlative';
@@ -22,6 +23,7 @@ import {
 } from '@/lib/rules/catalog-rules';
 import type { ThemeVisualSpec } from '@/lib/themes';
 import { renderPixelatedDataUrl } from '@/lib/storage/image-utils';
+import { extractDirectImageUrl } from '@/lib/catalog/proxy-security';
 import { EntityIcon } from './EntityIcon';
 import { CardSnowCap } from './ChristmasArtwork';
 
@@ -46,6 +48,7 @@ interface SuperlativeCardViewProps {
   index?: number;
   totalCount?: number;
   onEdit?: () => void;
+  onDelete?: () => void;
   onCycleSize?: () => void;
   onMoveStep?: (dir: 'up' | 'down') => void;
   dragHandleProps?: Record<string, unknown>;
@@ -75,6 +78,7 @@ export const SuperlativeCardView = memo(function SuperlativeCardView({
   index = 0,
   totalCount = 1,
   onEdit,
+  onDelete,
   onCycleSize,
   onMoveStep,
   dragHandleProps,
@@ -117,6 +121,14 @@ export const SuperlativeCardView = memo(function SuperlativeCardView({
   }, [card.image, localImages]);
 
   const privacyFilter = card.image?.privacyFilter ?? 'none';
+  const [confirmDelete, setConfirmDelete] = useState(false);
+
+  useEffect(() => {
+    if (!confirmDelete) return;
+    const timer = setTimeout(() => setConfirmDelete(false), 3500);
+    return () => clearTimeout(timer);
+  }, [confirmDelete]);
+
   const [pixelatedSrc, setPixelatedSrc] = useState<string | undefined>(() =>
     rawImageSrc && privacyFilter === 'pixelate'
       ? PIXELATE_CACHE.get(rawImageSrc)
@@ -409,6 +421,15 @@ export const SuperlativeCardView = memo(function SuperlativeCardView({
                   alt={card.title}
                   loading={exportMode ? 'eager' : 'lazy'}
                   decoding={exportMode ? 'sync' : 'async'}
+                  referrerPolicy="no-referrer"
+                  onError={(e) => {
+                    const img = e.currentTarget;
+                    if (!displayImageSrc || img.dataset.fallbackFor === displayImageSrc) return;
+                    const direct = extractDirectImageUrl(displayImageSrc);
+                    if (!direct) return;
+                    img.dataset.fallbackFor = displayImageSrc;
+                    img.src = direct;
+                  }}
                   style={{
                     objectPosition: card.image?.objectPosition || 'center',
                     filter: privacyFilter === 'blur' ? 'blur(14px) scale(1.08)' : undefined,
@@ -523,7 +544,12 @@ export const SuperlativeCardView = memo(function SuperlativeCardView({
       {!exportMode && (
         <div
           style={{ borderColor: theme.borderColor }}
-          className="mt-2.5 pt-2 border-t flex items-center justify-between gap-1 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 focus-within:opacity-100 transition-opacity"
+          className={[
+            'mt-2.5 pt-2 border-t flex items-center justify-between gap-1 transition-opacity',
+            confirmDelete
+              ? 'opacity-100'
+              : 'opacity-100 sm:opacity-0 sm:group-hover:opacity-100 focus-within:opacity-100',
+          ].join(' ')}
           onClick={(e) => e.stopPropagation()}
         >
           <div className="flex items-center gap-0.5 shrink-0">
@@ -580,15 +606,42 @@ export const SuperlativeCardView = memo(function SuperlativeCardView({
             )}
           </div>
 
-          <button
-            type="button"
-            onClick={onEdit}
-            style={{ color: theme.accentColor }}
-            className="inline-flex h-8 sm:h-7 items-center gap-1 whitespace-nowrap shrink-0 rounded-lg px-2.5 sm:px-2 text-xs sm:text-[11px] font-semibold hover:bg-black/5 active:bg-black/10"
-          >
-            <Pencil className="h-3.5 w-3.5 sm:h-3 sm:w-3 shrink-0" />
-            <span>{isFilled ? '编辑' : '填写'}</span>
-          </button>
+          <div className="flex items-center gap-1 shrink-0">
+            {onDelete && (
+              <button
+                type="button"
+                onClick={() => {
+                  if (confirmDelete) {
+                    setConfirmDelete(false);
+                    onDelete();
+                  } else {
+                    setConfirmDelete(true);
+                  }
+                }}
+                aria-label={confirmDelete ? '再次点击确认删除卡片' : '删除卡片'}
+                title={confirmDelete ? '再点一次确认删除' : '删除卡片（需点两次确认）'}
+                className={[
+                  'inline-flex h-8 sm:h-7 items-center gap-1 whitespace-nowrap shrink-0 rounded-lg text-xs sm:text-[11px] font-medium transition-colors active:scale-95',
+                  confirmDelete
+                    ? 'bg-red-600 px-2.5 sm:px-2 text-white font-semibold shadow-xs'
+                    : 'px-2 sm:px-1.5 text-red-600/80 hover:bg-red-500/10 hover:text-red-600',
+                ].join(' ')}
+              >
+                <Trash2 className="h-3.5 w-3.5 sm:h-3 sm:w-3 shrink-0" />
+                {confirmDelete && <span>{isCompactNarrow ? '确认删' : '确认删除'}</span>}
+              </button>
+            )}
+
+            <button
+              type="button"
+              onClick={onEdit}
+              style={{ color: theme.accentColor }}
+              className="inline-flex h-8 sm:h-7 items-center gap-1 whitespace-nowrap shrink-0 rounded-lg px-2.5 sm:px-2 text-xs sm:text-[11px] font-semibold hover:bg-black/5 active:bg-black/10"
+            >
+              <Pencil className="h-3.5 w-3.5 sm:h-3 sm:w-3 shrink-0" />
+              <span>{isFilled ? '编辑' : '填写'}</span>
+            </button>
+          </div>
         </div>
       )}
     </article>

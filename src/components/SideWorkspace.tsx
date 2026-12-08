@@ -19,6 +19,7 @@ import {
   getOrderedPresetDecks,
 } from '@/lib/rules/catalog-rules';
 import { THEME_LIST, type ThemeVisualSpec } from '@/lib/themes';
+import { useBackdropClose } from '@/lib/ui/use-backdrop-close';
 import { EntityIcon } from './EntityIcon';
 
 interface SideWorkspaceProps {
@@ -61,6 +62,7 @@ export function SideWorkspace({
   onReopenOnboarding,
 }: SideWorkspaceProps) {
   const orderedDecks = useMemo(() => getOrderedPresetDecks(), []);
+  const mobileBackdropClose = useBackdropClose(onCloseMobile);
 
   const groupedDecks = useMemo(
     () =>
@@ -470,7 +472,7 @@ export function SideWorkspace({
       {mobileOpen && (
         <div
           className="fixed inset-0 z-50 flex lg:hidden bg-black/45 backdrop-blur-[2px]"
-          onClick={onCloseMobile}
+          {...mobileBackdropClose}
         >
           <div
             role="dialog"

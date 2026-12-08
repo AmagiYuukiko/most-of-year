@@ -24,8 +24,9 @@ export const ALLOWED_IMAGE_HOSTS: readonly string[] = [
   // Steam
   'steamstatic.com',
   'steamcdn-a.akamaihd.net',
-  // Open Library
+  // Open Library（封面会 302 跳转到 archive.org）
   'openlibrary.org',
+  'archive.org',
   // TMDB（预留，仍不需要 API Key 的图片 CDN）
   'image.tmdb.org',
   // Wikimedia（预留）
@@ -152,4 +153,24 @@ export function toProxyImageUrl(rawUrl?: string): string | undefined {
   if (!result.ok) return undefined;
 
   return `/api/image-proxy?url=${encodeURIComponent(trimmed)}`;
+}
+
+/**
+ * 从 `/api/image-proxy?url=...` 中安全还原原始白名单 HTTPS 图片地址，
+ * 供前端在代理异常（如上游临时拦截云端节点 IP）时做直连兜底展示。
+ */
+export function extractDirectImageUrl(src?: string): string | undefined {
+  if (typeof src !== 'string') return undefined;
+  const trimmed = src.trim();
+  if (!trimmed.startsWith('/api/image-proxy?')) return undefined;
+
+  try {
+    const parsed = new URL(trimmed, 'https://local.invalid');
+    const target = parsed.searchParams.get('url');
+    if (!target) return undefined;
+    const validation = validateProxyImageUrl(target);
+    return validation.ok ? validation.url.toString() : undefined;
+  } catch {
+    return undefined;
+  }
 }

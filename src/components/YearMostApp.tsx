@@ -13,8 +13,13 @@ import {
   Undo2,
   X,
 } from 'lucide-react';
-import type { MoodCategory } from '@/types/superlative';
-import { MOOD_CONFIGS, getRandomSuperlativeIdea } from '@/lib/rules/catalog-rules';
+import type { MoodCategory, SuperlativeCard } from '@/types/superlative';
+import {
+  MOOD_CONFIGS,
+  createCardFromRule,
+  getRandomSuperlativeIdea,
+  safeRandomId,
+} from '@/lib/rules/catalog-rules';
 import { THEMES } from '@/lib/themes';
 import { useBoardStore } from '@/store/useBoardStore';
 import { TopNav } from './TopNav';
@@ -69,7 +74,7 @@ export function YearMostApp() {
   const clearFilledContents = useBoardStore((s) => s.clearFilledContents);
   const setActiveCardId = useBoardStore((s) => s.setActiveCardId);
   const setActiveMoodFilter = useBoardStore((s) => s.setActiveMoodFilter);
-  const addCardFromRule = useBoardStore((s) => s.addCardFromRule);
+  const commitDraftCard = useBoardStore((s) => s.commitDraftCard);
   const updateCard = useBoardStore((s) => s.updateCard);
   const deleteCard = useBoardStore((s) => s.deleteCard);
   const cycleCardSize = useBoardStore((s) => s.cycleCardSize);
@@ -82,8 +87,10 @@ export function YearMostApp() {
 
   const [ruleBuilderOpen, setRuleBuilderOpen] = useState(false);
   const [exportStudioOpen, setExportStudioOpen] = useState(false);
-  const [desktopSidebarCollapsed, setDesktopSidebarCollapsed] = useState(false);
+  const [desktopSidebarCollapsed, setDesktopSidebarCollapsed] = useState(true);
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
+  const [draftCard, setDraftCard] = useState<SuperlativeCard | null>(null);
+  const [draftLocalImages, setDraftLocalImages] = useState<Record<string, string>>({});
   // 手机端默认单列杂志视图（图文舒展易读、按钮不拥挤），用户可随时切回双列总览
   const [mobileCols, setMobileCols] = useState<1 | 2>(1);
 
@@ -121,6 +128,15 @@ export function YearMostApp() {
     return board.cards.find((c) => c.id === activeCardId) ?? null;
   }, [activeCardId, board]);
 
+  const editorCard = draftCard ?? activeCard;
+  const editorLocalImages = useMemo(
+    () =>
+      Object.keys(draftLocalImages).length > 0
+        ? { ...localImages, ...draftLocalImages }
+        : localImages,
+    [draftLocalImages, localImages],
+  );
+
   const filledCount = useMemo(
     () => board?.cards.filter((c) => c.title.trim().length > 0).length ?? 0,
     [board],
@@ -134,17 +150,91 @@ export function YearMostApp() {
     return counts;
   }, [board]);
 
+  const openDraftFromRule = (params: {
+    modifier: string;
+    entityType: SuperlativeCard['entityType'];
+    mood?: MoodCategory;
+    customEntityLabel?: string;
+  }) => {
+    if (!board) return;
+    const nextDraft = createCardFromRule({
+      modifier: params.modifier,
+      entityType: params.entityType,
+      mood: params.mood,
+      customEntityLabel: params.customEntityLabel,
+      size: params.entityType === 'quote' ? 'wide' : 'md',
+      order: board.cards.length,
+    });
+    setActiveCardId(null);
+    setDraftLocalImages({});
+    setDraftCard(nextDraft);
+  };
+
   const handleSpinRandomCard = () => {
     if (!board) return;
     const existingMods = board.cards.map((c) => c.modifier);
     const idea = getRandomSuperlativeIdea(existingMods);
-    addCardFromRule({
+    openDraftFromRule({
       modifier: idea.modifier,
       entityType: idea.entityType,
       mood: idea.mood,
-      openEditor: true,
     });
-    showToast(`🎲 随机掉落新卡片：${idea.reason}`);
+    showToast(`🎲 随机灵感预览：${idea.reason}`);
+  };
+
+  const handleCloseEditor = () => {
+    if (draftCard) {
+      setDraftCard(null);
+      setDraftLocalImages({});
+    } else {
+      setActiveCardId(null);
+    }
+  };
+
+  const handleConfirmAddDraft = async () => {
+    if (!draftCard) return;
+    const pendingCard = draftCard;
+    const pendingImages = draftLocalImages;
+    setDraftCard(null);
+    setDraftLocalImages({});
+    await commitDraftCard(pendingCard, pendingImages);
+  };
+
+  const handleEditorUpdate = (id: string, patch: Partial<SuperlativeCard>) => {
+    if (draftCard && draftCard.id === id) {
+      setDraftCard((prev) => (prev ? { ...prev, ...patch } : prev));
+      return;
+    }
+    updateCard(id, patch);
+  };
+
+  const handleEditorAttachLocalImage = async (cardId: string, dataUrl: string) => {
+    if (draftCard && draftCard.id === cardId) {
+      const blobId = `img-${safeRandomId()}`;
+      setDraftLocalImages((prev) => ({ ...prev, [blobId]: dataUrl }));
+      setDraftCard((prev) =>
+        prev
+          ? {
+              ...prev,
+              image: {
+                source: 'upload',
+                localBlobId: blobId,
+                privacyFilter: prev.image?.privacyFilter ?? 'none',
+              },
+            }
+          : prev,
+      );
+      return true;
+    }
+    return attachLocalImage(cardId, dataUrl);
+  };
+
+  const handleEditorRemoveImage = (cardId: string) => {
+    if (draftCard && draftCard.id === cardId) {
+      setDraftCard((prev) => (prev ? { ...prev, image: undefined } : prev));
+      return;
+    }
+    removeCardImage(cardId);
   };
 
   if (!isHydrated || !board) {
@@ -388,7 +478,12 @@ export function YearMostApp() {
             localImages={localImages}
             mobileCols={mobileCols}
             snowCap={seasonalTheme === 'christmas-snow'}
-            onEditCard={setActiveCardId}
+            onEditCard={(id) => {
+              setDraftCard(null);
+              setDraftLocalImages({});
+              setActiveCardId(id);
+            }}
+            onDeleteCard={deleteCard}
             onCycleSize={cycleCardSize}
             onReorder={reorderCards}
             onMoveStep={moveCardStep}
@@ -455,15 +550,17 @@ export function YearMostApp() {
       </div>
 
       <CardEditorModal
-        card={activeCard}
+        card={editorCard}
+        isDraft={Boolean(draftCard)}
         year={board.year}
         theme={theme}
-        localImages={localImages}
-        onClose={() => setActiveCardId(null)}
-        onUpdate={updateCard}
+        localImages={editorLocalImages}
+        onClose={handleCloseEditor}
+        onConfirmAdd={() => void handleConfirmAddDraft()}
+        onUpdate={handleEditorUpdate}
         onDelete={deleteCard}
-        onAttachLocalImage={attachLocalImage}
-        onRemoveImage={removeCardImage}
+        onAttachLocalImage={handleEditorAttachLocalImage}
+        onRemoveImage={handleEditorRemoveImage}
       />
 
       <RuleBuilderModal
@@ -472,12 +569,7 @@ export function YearMostApp() {
         existingModifiers={board.cards.map((c) => c.modifier)}
         theme={theme}
         onClose={() => setRuleBuilderOpen(false)}
-        onCreate={(params) =>
-          addCardFromRule({
-            ...params,
-            openEditor: true,
-          })
-        }
+        onCreate={(params) => openDraftFromRule(params)}
       />
 
       <ExportStudioModal

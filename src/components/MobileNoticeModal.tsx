@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { Monitor, Smartphone, Sparkles, X } from 'lucide-react';
 import type { ThemeVisualSpec } from '@/lib/themes';
+import { useBackdropClose } from '@/lib/ui/use-backdrop-close';
 
 const STORAGE_KEY = 'year-most-mobile-tip-dismissed-v1';
 
@@ -54,12 +55,14 @@ export function MobileNoticeModal({ theme }: MobileNoticeModalProps) {
     }
   };
 
+  const backdropClose = useBackdropClose(handleDismiss);
+
   if (!visible) return null;
 
   return (
     <div
       className="fixed inset-0 z-[70] flex items-center justify-center bg-black/50 p-5 backdrop-blur-xs md:hidden"
-      onClick={handleDismiss}
+      {...backdropClose}
     >
       <div
         role="dialog"

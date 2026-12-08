@@ -37,6 +37,7 @@ interface BentoBoardProps {
   mobileCols: 1 | 2;
   snowCap?: boolean;
   onEditCard: (id: string) => void;
+  onDeleteCard: (id: string) => void;
   onCycleSize: (id: string) => void;
   onReorder: (activeId: string, overId: string) => void;
   onMoveStep: (id: string, dir: 'up' | 'down') => void;
@@ -56,6 +57,7 @@ function SortableMasonryItem({
   pos,
   registerNode,
   onEdit,
+  onDelete,
   onCycleSize,
   onMoveStep,
 }: {
@@ -71,6 +73,7 @@ function SortableMasonryItem({
   pos?: { x: number; y: number; width: number };
   registerNode: (id: string, el: HTMLDivElement | null) => void;
   onEdit: () => void;
+  onDelete: () => void;
   onCycleSize: () => void;
   onMoveStep: (dir: 'up' | 'down') => void;
 }) {
@@ -122,6 +125,7 @@ function SortableMasonryItem({
         index={index}
         totalCount={totalCount}
         onEdit={onEdit}
+        onDelete={onDelete}
         onCycleSize={onCycleSize}
         onMoveStep={onMoveStep}
         dragHandleProps={{ ...attributes, ...listeners }}
@@ -138,6 +142,7 @@ export function BentoBoard({
   mobileCols,
   snowCap = false,
   onEditCard,
+  onDeleteCard,
   onCycleSize,
   onReorder,
   onMoveStep,
@@ -350,6 +355,7 @@ export function BentoBoard({
                 pos={pos}
                 registerNode={registerNode}
                 onEdit={() => onEditCard(card.id)}
+                onDelete={() => onDeleteCard(card.id)}
                 onCycleSize={() => onCycleSize(card.id)}
                 onMoveStep={(dir) => onMoveStep(card.id, dir)}
               />

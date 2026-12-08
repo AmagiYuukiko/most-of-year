@@ -12,6 +12,7 @@ import {
   inferMoodForModifier,
 } from '@/lib/rules/catalog-rules';
 import type { ThemeVisualSpec } from '@/lib/themes';
+import { useBackdropClose } from '@/lib/ui/use-backdrop-close';
 import { EntityIcon } from './EntityIcon';
 
 interface RuleBuilderModalProps {
@@ -67,6 +68,7 @@ export function RuleBuilderModal({
   const [entityType, setEntityType] = useState<EntityType>('movie_tv');
   const [customEntityLabel, setCustomEntityLabel] = useState('');
   const [ideaReason, setIdeaReason] = useState<string | null>(null);
+  const backdropClose = useBackdropClose(onClose);
 
   useEffect(() => {
     if (!open) return;
@@ -125,7 +127,7 @@ export function RuleBuilderModal({
   return (
     <div
       className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/45 p-0 sm:p-4 backdrop-blur-[2px]"
-      onClick={onClose}
+      {...backdropClose}
     >
       <div
         role="dialog"
@@ -357,7 +359,7 @@ export function RuleBuilderModal({
             className="inline-flex items-center gap-1.5 rounded-full px-6 py-2.5 text-sm font-semibold shadow-sm active:scale-95"
           >
             <Plus className="h-4 w-4" />
-            添加到看板并填写
+            下一步：填写内容
           </button>
         </div>
       </div>

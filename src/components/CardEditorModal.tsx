@@ -7,6 +7,7 @@ import {
   ChevronUp,
   ImagePlus,
   Loader2,
+  Plus,
   Search,
   Sparkles,
   Star,
@@ -33,14 +34,32 @@ import {
   PRIVACY_FILTER_OPTIONS,
   compressUploadedImage,
 } from '@/lib/storage/image-utils';
+import { extractDirectImageUrl } from '@/lib/catalog/proxy-security';
+import { useBackdropClose } from '@/lib/ui/use-backdrop-close';
 import { EntityIcon } from './EntityIcon';
+
+function handleProxyImageError(
+  event: React.SyntheticEvent<HTMLImageElement>,
+  originalSrc?: string,
+) {
+  const img = event.currentTarget;
+  if (!originalSrc || img.dataset.fallbackFor === originalSrc) return;
+  const direct = extractDirectImageUrl(originalSrc);
+  if (!direct) return;
+  img.dataset.fallbackFor = originalSrc;
+  img.referrerPolicy = 'no-referrer';
+  img.src = direct;
+}
 
 interface CardEditorModalProps {
   card: SuperlativeCard | null;
+  /** 是否处于“新增待确认”草稿模式（如随机灵感/新增之最）：未点「保存添加」前不写入看板 */
+  isDraft?: boolean;
   year: number;
   theme: ThemeVisualSpec;
   localImages: Record<string, string>;
   onClose: () => void;
+  onConfirmAdd?: () => void;
   onUpdate: (id: string, patch: Partial<SuperlativeCard>) => void;
   onDelete: (id: string) => void;
   onAttachLocalImage: (cardId: string, dataUrl: string) => Promise<boolean>;
@@ -68,15 +87,18 @@ const PROVIDER_BADGE: Record<string, string> = {
 
 export function CardEditorModal({
   card,
+  isDraft = false,
   year,
   theme,
   localImages,
   onClose,
+  onConfirmAdd,
   onUpdate,
   onDelete,
   onAttachLocalImage,
   onRemoveImage,
 }: CardEditorModalProps) {
+  const backdropClose = useBackdropClose(onClose);
   const [searchQuery, setSearchQuery] = useState('');
   const [searchResults, setSearchResults] = useState<CatalogSearchItem[]>([]);
   const [searchLoading, setSearchLoading] = useState(false);
@@ -267,7 +289,7 @@ export function CardEditorModal({
   return (
     <div
       className="fixed inset-0 z-50 flex items-end sm:items-stretch sm:justify-end bg-black/45 backdrop-blur-[2px]"
-      onClick={onClose}
+      {...backdropClose}
     >
       <div
         role="dialog"
@@ -460,6 +482,8 @@ export function CardEditorModal({
                               <img
                                 src={item.imageUrl}
                                 alt={item.title}
+                                referrerPolicy="no-referrer"
+                                onError={(e) => handleProxyImageError(e, item.imageUrl)}
                                 className="h-full w-full object-cover"
                               />
                             ) : (
@@ -539,6 +563,8 @@ export function CardEditorModal({
                       <img
                         src={previewImgSrc}
                         alt="当前图片预览"
+                        referrerPolicy="no-referrer"
+                        onError={(e) => handleProxyImageError(e, previewImgSrc)}
                         style={{
                           filter:
                             card.image?.privacyFilter === 'blur'
@@ -955,7 +981,16 @@ export function CardEditorModal({
           }}
           className="flex items-center justify-between gap-3 border-t px-5 py-3.5 pb-safe"
         >
-          {confirmDelete ? (
+          {isDraft ? (
+            <button
+              type="button"
+              onClick={onClose}
+              style={{ color: theme.mutedText }}
+              className="inline-flex items-center gap-1 rounded-xl px-3 py-2 text-xs font-medium hover:bg-black/5"
+            >
+              放弃添加
+            </button>
+          ) : confirmDelete ? (
             <div className="flex items-center gap-2">
               <button
                 type="button"
@@ -989,19 +1024,30 @@ export function CardEditorModal({
               style={{ color: theme.mutedText }}
               className="hidden sm:inline text-[11px]"
             >
-              不用一次填完 · 改动自动保存本机
+              {isDraft
+                ? '尚未加入看板 · 确认后再保存添加'
+                : '不用一次填完 · 改动自动保存本机'}
             </span>
             <button
               type="button"
-              onClick={onClose}
+              onClick={isDraft ? onConfirmAdd : onClose}
               style={{
                 backgroundColor: theme.accentColor,
                 color: theme.isDark ? '#131116' : '#FFFDF8',
               }}
               className="inline-flex items-center gap-1.5 rounded-full px-6 py-2.5 text-sm font-semibold shadow-sm active:scale-95"
             >
-              <Check className="h-4 w-4" />
-              完成保存
+              {isDraft ? (
+                <>
+                  <Plus className="h-4 w-4" />
+                  保存添加
+                </>
+              ) : (
+                <>
+                  <Check className="h-4 w-4" />
+                  完成保存
+                </>
+              )}
             </button>
           </div>
         </div>

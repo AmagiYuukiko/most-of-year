@@ -95,10 +95,15 @@ function safeExternalUrl(raw?: string): string | undefined {
   }
 }
 
-/** 补全协议相对地址，并转成同源图片代理地址。 */
+/** 补全协议相对地址（并将已知媒体源的 http 升级为 https），再转成同源图片代理地址。 */
 function proxyImage(raw?: string): string | undefined {
   if (!raw) return undefined;
-  const absolute = raw.startsWith('//') ? `https:${raw}` : raw;
+  const trimmed = raw.trim();
+  const absolute = trimmed.startsWith('//')
+    ? `https:${trimmed}`
+    : trimmed.startsWith('http://')
+      ? `https://${trimmed.slice('http://'.length)}`
+      : trimmed;
   return toProxyImageUrl(absolute);
 }
 
