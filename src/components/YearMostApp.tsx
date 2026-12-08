@@ -258,12 +258,7 @@ export function YearMostApp() {
           onReopenOnboarding={reopenOnboarding}
         />
 
-        <main
-          className={[
-            'flex-1 min-w-0 mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 pb-28 md:pb-16',
-            seasonalTheme === 'christmas-snow' ? 'pt-14 sm:pt-8' : 'pt-5 sm:pt-8',
-          ].join(' ')}
-        >
+        <main className="flex-1 min-w-0 mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 pt-5 sm:pt-8 pb-28 md:pb-16">
           {/* 单行可关闭全局极简引导条（不冗长、随未来演进也不碍眼） */}
           {!guideDismissed && (
             <div
@@ -280,7 +275,7 @@ export function YearMostApp() {
                   style={{ color: theme.accentColor }}
                 />
                 <span className="truncate sm:whitespace-normal">
-                  点刊头可改标题与署名 · 点卡片可联网搜封面或传图 · 侧边「榜单栏」可随时切换 9 套私藏分榜
+                  点刊头可改标题与署名 · 点卡片可联网搜封面或传图 · 侧边「榜单栏」可随时切换 9 套年度榜单
                 </span>
               </div>
               <button

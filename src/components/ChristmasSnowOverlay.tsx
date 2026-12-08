@@ -187,15 +187,15 @@ export function ChristmasSnowOverlay({
         }}
         className="pointer-events-none fixed inset-x-0 top-0 h-64 z-10"
       />
-      {/* 圣诞老人驾驯鹿雪橇悠然掠过顶部天际（手机端收束在顶栏下方的专属空中航道，绝不遮挡刊头文字） */}
+      {/* 圣诞老人驾驯鹿雪橇全屏悠然巡航（高低起伏掠过整个页面视野，全程不挡任何点击交互） */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-14 sm:top-16 z-20 overflow-hidden h-14 sm:h-28"
+        className="pointer-events-none fixed inset-0 z-20 overflow-hidden"
       >
         <div className="animate-sleigh-flight inline-block">
           <SantaSleighArt
             theme={theme}
-            className="w-36 sm:w-64 h-auto drop-shadow-[0_4px_10px_rgba(64,45,24,0.12)]"
+            className="w-44 sm:w-64 h-auto drop-shadow-[0_6px_14px_rgba(45,32,20,0.18)]"
           />
         </div>
       </div>

@@ -85,16 +85,16 @@ export const MOOD_CONFIGS: Record<
 
 export const DECK_CATEGORY_LABELS: Record<DeckCategory, { label: string; desc: string }> = {
   general: {
-    label: '综合与红黑小本本',
-    desc: '一张清单装下这一年，或爱恨分明地记在自己的小本本上。',
+    label: '综合榜单',
+    desc: '一张清单总结这一年，或直接列一份爱恨分明的红黑榜。',
   },
   awards: {
-    label: '私藏爱好分榜',
-    desc: '游戏 / 动漫 / 影视 / 音乐 / 阅读，只给自己的心头好颁一座小奖杯。',
+    label: '我的兴趣专榜',
+    desc: '游戏 / 动漫 / 影视 / 音乐 / 阅读，按爱好单独评一份年度榜。',
   },
   express: {
-    label: '速写与精神食粮',
-    desc: '十分钟交卷的九格速写，以及一桌端上来的年度快乐。',
+    label: '轻量速填',
+    desc: '几分钟填完出图的九宫格，和书影音游大合集。',
   },
 };
 
@@ -845,8 +845,8 @@ export const PRESET_DECKS: PresetDeck[] = [
     order: 1,
     category: 'general',
     iconName: 'Sparkles',
-    name: '这一年的私藏清单',
-    tagline: '一张看板装下你的整个年度：爱过的、去过的、后悔的，都算数。',
+    name: '我的年度总结',
+    tagline: '一张看板总结这一年：最喜欢的人、景点、歌、影、番、书和年度关键词。',
     badge: '默认推荐 · 12 张',
     cards: [
       deckCard('喜欢', 'person', { size: 'wide', customPromptTitle: '最喜欢的人' }),
@@ -883,9 +883,9 @@ export const PRESET_DECKS: PresetDeck[] = [
     order: 2,
     category: 'general',
     iconName: 'Star',
-    name: '个人红黑小本本',
-    tagline: '五组爱恨成对记录，夸得真心、吐槽也不留情面。',
-    badge: '红黑成对 · 10 张',
+    name: '我的年度红黑榜',
+    tagline: '五组红黑对照：喜欢与讨厌、神作与过誉、超值与踩雷一页写清。',
+    badge: '红黑对照 · 10 张',
     cards: [
       deckCard('喜欢', 'person', { size: 'wide' }),
       deckCard('讨厌', 'person'),
@@ -907,9 +907,9 @@ export const PRESET_DECKS: PresetDeck[] = [
     order: 3,
     category: 'awards',
     iconName: 'Gamepad2',
-    name: '私房通关颁奖礼',
-    tagline: '只颁给自己的玩家小金人：从通宵封神、电子榨菜到砸手柄受苦。',
-    badge: '游戏私榜 · 10 张',
+    name: '我的 TGA · 游戏榜',
+    tagline: '个人版年度游戏榜：年度最佳、动作、剧情、美术、独立黑马与最踩雷。',
+    badge: '游戏专榜 · 10 张',
     cards: [
       deckCard('冠军', 'game', {
         size: 'wide',
@@ -939,9 +939,9 @@ export const PRESET_DECKS: PresetDeck[] = [
     order: 4,
     category: 'awards',
     iconName: 'Tv',
-    name: '追番手账 · 私人番单',
-    tagline: '这一年守在屏幕前追完的番：治愈的、打戏炸裂的、念念不忘的。',
-    badge: '追番私榜 · 10 张',
+    name: '我的年度动漫榜',
+    tagline: '今年追过的番剧：年度最爱、最治愈、最燃打戏、神回、意难平与本命角色。',
+    badge: '动漫专榜 · 10 张',
     cards: [
       deckCard('霸权', 'anime', {
         size: 'wide',
@@ -979,9 +979,9 @@ export const PRESET_DECKS: PresetDeck[] = [
     order: 5,
     category: 'awards',
     iconName: 'Film',
-    name: '私人放映室 · 观影记',
-    tagline: '留给自己的年度银幕切片：看哭的、封神的，和走出影院想退票的。',
-    badge: '观影私榜 · 10 张',
+    name: '我的年度影视榜',
+    tagline: '今年看过的电影和剧：最难忘、最下饭、最催泪、最烧脑与最烂片。',
+    badge: '影视专榜 · 10 张',
     cards: [
       deckCard('冠军', 'movie_tv', {
         size: 'wide',
@@ -1025,9 +1025,9 @@ export const PRESET_DECKS: PresetDeck[] = [
     order: 6,
     category: 'awards',
     iconName: 'Music',
-    name: '耳机里的年度私藏',
-    tagline: '陪我熬过通勤地铁、晴天散步和深夜 emo 的单曲、歌手与播客。',
-    badge: '听歌私榜 · 9 张',
+    name: '我的年度音乐榜',
+    tagline: '今年听得最多的歌：单曲循环、最爱歌手、通勤神曲、深夜 emo 与播客。',
+    badge: '音乐专榜 · 9 张',
     cards: [
       deckCard('单曲循环', 'song', {
         size: 'wide',
@@ -1064,9 +1064,9 @@ export const PRESET_DECKS: PresetDeck[] = [
     order: 7,
     category: 'awards',
     iconName: 'BookOpen',
-    name: '枕边书单 · 年度翻页',
-    tagline: '这一年读进心里、划满重点的书，和实在啃不下去的畅销书。',
-    badge: '阅读私榜 · 8 张',
+    name: '我的年度书单',
+    tagline: '今年读完的书：最舍不得读完、刷新认知、一口气读完、最过誉与书摘。',
+    badge: '阅读专榜 · 8 张',
     cards: [
       deckCard('冠军', 'book', {
         size: 'wide',
@@ -1102,9 +1102,9 @@ export const PRESET_DECKS: PresetDeck[] = [
     order: 8,
     category: 'express',
     iconName: 'Sparkles',
-    name: '九格年度速写',
-    tagline: '挑九件有意思的小事，十分钟拼出今年的朋友圈名片。',
-    badge: '速写 · 9 张',
+    name: '年度九宫格',
+    tagline: '挑九个年度之最，几分钟就能填完生成朋友圈九宫格海报。',
+    badge: '3 分钟速填 · 9 张',
     cards: [
       deckCard('喜欢', 'song', { size: 'wide' }),
       deckCard('喜欢', 'food'),
@@ -1126,8 +1126,8 @@ export const PRESET_DECKS: PresetDeck[] = [
     order: 9,
     category: 'express',
     iconName: 'Headphones',
-    name: '电子精神食粮铺',
-    tagline: '番剧、电影、书、游戏和音乐，一桌端上来的年度快乐。',
+    name: '年度书影音游榜',
+    tagline: '把今年看过的动漫、电影、书、玩过的游戏和听过的歌放进同一张榜。',
     badge: '文娱合集 · 9 张',
     cards: [
       deckCard('喜欢', 'anime', { size: 'wide' }),

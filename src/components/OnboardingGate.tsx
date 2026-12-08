@@ -67,8 +67,9 @@ export function OnboardingGate({
   const selectedDeck =
     orderedDecks.find((d) => d.id === selectedDeckId) ?? orderedDecks[0]!;
 
+  const deckTitleWithoutMy = selectedDeck.name.replace(/^我的\s*/, '');
   const liveMasthead = authorName.trim()
-    ? `${year} · ${authorName.trim()} 的${selectedDeck.name}`
+    ? `${year} · ${authorName.trim()}的${/^[A-Za-z0-9]/.test(deckTitleWithoutMy) ? ' ' : ''}${deckTitleWithoutMy}`
     : `${year} · ${selectedDeck.name}`;
 
   const groupedDecks = useMemo(() => {
@@ -168,12 +169,7 @@ export function OnboardingGate({
       </div>
 
       {/* 主体：1 屏极简两步仪式（署名 + 按顺序选榜单） */}
-      <main
-        className={[
-          'relative z-30 mx-auto w-full max-w-5xl flex-1 px-4 sm:px-6 pb-28 sm:pb-14 space-y-7',
-          seasonalTheme === 'christmas-snow' ? 'pt-12 sm:pt-10' : 'pt-6 sm:pt-10',
-        ].join(' ')}
-      >
+      <main className="relative z-30 mx-auto w-full max-w-5xl flex-1 px-4 sm:px-6 pt-6 sm:pt-10 pb-28 sm:pb-14 space-y-7">
         {/* 开篇刊头与署名区 */}
         <section
           style={{
@@ -260,9 +256,9 @@ export function OnboardingGate({
             {(
               [
                 ['all', `全部榜单 (${orderedDecks.length})`],
-                ['general', '01-02 综合与红黑小本本'],
-                ['awards', '03-07 游戏·追番·观影·音乐·书单'],
-                ['express', '08-09 速写与精神食粮'],
+                ['general', '01-02 综合榜单'],
+                ['awards', '03-07 游戏·动漫·影视·音乐·书单'],
+                ['express', '08-09 九宫格与书影音游'],
               ] as Array<[DeckCategory | 'all', string]>
             ).map(([cat, label]) => {
               const active = categoryFilter === cat;

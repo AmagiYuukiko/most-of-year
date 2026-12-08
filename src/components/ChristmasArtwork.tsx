@@ -48,93 +48,24 @@ function hashSeed(seed: string): number {
   return Math.abs(hash);
 }
 
-interface TopOrnamentSpec {
-  src: string;
-  alt: string;
-  side: 'left' | 'right';
-  offsetClass: string;
-  sizeClass: string;
-  compactSizeClass: string;
-  rotateClass: string;
-}
-
-const CARD_TOP_ORNAMENTS: TopOrnamentSpec[] = [
-  {
-    src: '/christmas/ornament-gift-red.png',
-    alt: '圣诞红礼盒',
-    side: 'right',
-    offsetClass: 'right-4 sm:right-5 -top-[21px] sm:-top-[25px]',
-    sizeClass: 'h-8 sm:h-9 w-auto',
-    compactSizeClass: 'h-6 w-auto',
-    rotateClass: 'rotate-[5deg]',
-  },
-  {
-    src: '/christmas/ornament-holly-bell.png',
-    alt: '冬青与金铃铛',
-    side: 'left',
-    offsetClass: 'left-4 sm:left-5 -top-[18px] sm:-top-[22px]',
-    sizeClass: 'h-8 sm:h-9 w-auto',
-    compactSizeClass: 'h-6 w-auto',
-    rotateClass: '-rotate-[6deg]',
-  },
-  {
-    src: '/christmas/ornament-gift-green.png',
-    alt: '松针绿礼盒',
-    side: 'right',
-    offsetClass: 'right-5 sm:right-6 -top-[22px] sm:-top-[26px]',
-    sizeClass: 'h-8 sm:h-9 w-auto',
-    compactSizeClass: 'h-6 w-auto',
-    rotateClass: '-rotate-[4deg]',
-  },
-  {
-    src: '/christmas/snowman.svg',
-    alt: '提灯小雪人',
-    side: 'left',
-    offsetClass: 'left-4 sm:left-5 -top-[24px] sm:-top-[28px]',
-    sizeClass: 'h-9 sm:h-10 w-auto',
-    compactSizeClass: 'h-7 w-auto',
-    rotateClass: '-rotate-[3deg]',
-  },
-  {
-    src: '/christmas/ornament-stocking.png',
-    alt: '北欧针织圣诞袜',
-    side: 'right',
-    offsetClass: 'right-4 sm:right-5 -top-[23px] sm:-top-[27px]',
-    sizeClass: 'h-8 sm:h-10 w-auto',
-    compactSizeClass: 'h-6 w-auto',
-    rotateClass: 'rotate-[7deg]',
-  },
-];
-
 /**
- * 卡片顶部厚实蓬松积雪帽 + 顶部圣诞小装饰：
- * - 积雪厚度饱满且自然隆起超出卡片上边框约 12-15px，左右微微包裹卡角；
- * - 按卡片顺序与 ID 错落搭配红/绿礼盒、冬青铃铛、提灯小雪人与针织袜，避免相邻重复且自然陷入积雪中。
+ * 卡片顶部厚实蓬松积雪帽（纯积雪，不放多余装饰）：
+ * 积雪厚度饱满且自然隆起超出卡片上边框约 12-15px，左右微微包裹卡角。
  */
 export function CardSnowCap({
   seed,
   orderIndex,
   theme,
   compact = false,
-  hideOrnament = false,
 }: {
   seed: string;
   orderIndex?: number;
   theme: ThemeVisualSpec;
   compact?: boolean;
-  hideOrnament?: boolean;
 }) {
   const p = getChristmasPalette(theme);
   const h = hashSeed(seed);
   const variant = typeof orderIndex === 'number' ? orderIndex % 3 : h % 3;
-  // 绝大多数卡片搭配小装饰，偶留 1 张纯粹厚雪呼吸感，且相邻卡片不重复同款装饰
-  const showOrnament =
-    !hideOrnament && (typeof orderIndex === 'number' ? orderIndex % 6 !== 5 : h % 5 !== 4);
-  const ornamentIdx =
-    typeof orderIndex === 'number'
-      ? orderIndex % CARD_TOP_ORNAMENTS.length
-      : (h >> 2) % CARD_TOP_ORNAMENTS.length;
-  const ornament = CARD_TOP_ORNAMENTS[ornamentIdx]!;
 
   // viewBox="0 0 260 44": y=16 对应卡片顶边框，y=2..16 是隆起超出卡片顶端的厚雪丘，y=16..38 是垂坠覆盖卡顶的雪檐
   const snowShapes = [
@@ -189,23 +120,6 @@ export function CardSnowCap({
       aria-hidden="true"
       className="pointer-events-none absolute -inset-x-[4px] -top-[13px] sm:-top-[15px] z-20 select-none overflow-visible"
     >
-      {/* 卡片顶端小装饰（站在厚积雪上，微微错落） */}
-      {showOrnament && (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img
-          src={ornament.src}
-          alt={ornament.alt}
-          loading="eager"
-          decoding="sync"
-          className={[
-            'absolute z-20 object-contain drop-shadow-[0_3px_5px_rgba(45,32,20,0.24)]',
-            ornament.offsetClass,
-            compact ? ornament.compactSizeClass : ornament.sizeClass,
-            ornament.rotateClass,
-          ].join(' ')}
-        />
-      )}
-
       {/* 饱满立体的厚积雪帽（超出卡顶并轻覆卡檐） */}
       <svg
         viewBox="0 0 260 44"

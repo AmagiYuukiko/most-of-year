@@ -258,8 +258,9 @@ export const useBoardStore = create<BoardState>((set, get) => ({
     const fresh = createBoardFromDeck(deck.id, targetYear);
     fresh.theme = currentTheme;
     fresh.authorName = cleanName;
+    const deckSuffix = deck.name.replace(/^我的\s*/, '');
     fresh.boardTitle = cleanName
-      ? `${targetYear} · ${cleanName} 的${deck.name}`
+      ? `${targetYear} · ${cleanName}的${/^[A-Za-z0-9]/.test(deckSuffix) ? ' ' : ''}${deckSuffix}`
       : `${targetYear} · ${deck.name}`;
     fresh.bio = deck.tagline;
 
@@ -360,13 +361,14 @@ export const useBoardStore = create<BoardState>((set, get) => ({
     const fresh = createBoardFromDeck(deckId, current.year);
     if (mode === 'replace') {
       set({ lastSnapshot: current });
+      const deckSuffix = deck ? deck.name.replace(/^我的\s*/, '') : '';
       const next: AnnualBoard = {
         ...fresh,
         id: current.id,
         theme: current.theme,
         authorName: current.authorName,
         boardTitle: current.authorName && deck
-          ? `${current.year} · ${current.authorName} 的${deck.name}`
+          ? `${current.year} · ${current.authorName}的${/^[A-Za-z0-9]/.test(deckSuffix) ? ' ' : ''}${deckSuffix}`
           : fresh.boardTitle,
         bio: deck?.tagline ?? current.bio,
       };

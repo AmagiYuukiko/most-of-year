@@ -75,30 +75,52 @@
 }
 
 @keyframes santa-sleigh-flight {
+  /* 第一段：从左下斜向上飞跃整个屏幕至右上 */
   0% {
-    transform: translate3d(-26vw, 8px, 0) rotate(-2deg);
+    transform: translate3d(-32vw, 72vh, 0) rotate(-9deg);
     opacity: 0;
   }
-  8% {
-    opacity: 0.92;
+  5% {
+    opacity: 0.94;
   }
-  30% {
-    transform: translate3d(20vw, -8px, 0) rotate(1deg);
+  18% {
+    transform: translate3d(18vw, 48vh, 0) rotate(-7deg);
   }
-  60% {
-    transform: translate3d(62vw, 6px, 0) rotate(-1.5deg);
+  34% {
+    transform: translate3d(68vw, 24vh, 0) rotate(-5deg);
   }
-  92% {
-    opacity: 0.92;
+  44% {
+    opacity: 0.94;
+  }
+  48% {
+    transform: translate3d(114vw, 10vh, 0) rotate(-3deg);
+    opacity: 0;
+  }
+  /* 隐身切回左上高空，准备第二段中下航线 */
+  50% {
+    transform: translate3d(-32vw, 18vh, 0) rotate(5deg);
+    opacity: 0;
+  }
+  55% {
+    opacity: 0.94;
+  }
+  68% {
+    transform: translate3d(20vw, 34vh, 0) rotate(4deg);
+  }
+  84% {
+    transform: translate3d(66vw, 60vh, 0) rotate(-5deg);
+  }
+  95% {
+    opacity: 0.94;
   }
   100% {
-    transform: translate3d(112vw, -10px, 0) rotate(1deg);
+    transform: translate3d(114vw, 42vh, 0) rotate(-6deg);
     opacity: 0;
   }
 }
 
 .animate-sleigh-flight {
-  animation: santa-sleigh-flight 34s linear infinite;
+  animation: santa-sleigh-flight 44s linear infinite;
   will-change: transform, opacity;
 }
 
@@ -109,7 +131,7 @@
   }
   .animate-sleigh-flight {
     animation: none !important;
-    transform: translate3d(calc(100vw - 260px), 0, 0) !important;
+    transform: translate3d(calc(100vw - 270px), 78px, 0) !important;
     opacity: 0.85 !important;
   }
 }

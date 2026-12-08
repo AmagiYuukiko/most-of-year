@@ -272,14 +272,14 @@ describe('DECK_CATEGORY_LABELS', () => {
   });
 
   test('分类文案与任务约定一致', () => {
-    expect(DECK_CATEGORY_LABELS.general.label).toBe('综合与红黑小本本');
-    expect(DECK_CATEGORY_LABELS.awards.label).toBe('私藏爱好分榜');
+    expect(DECK_CATEGORY_LABELS.general.label).toBe('综合榜单');
+    expect(DECK_CATEGORY_LABELS.awards.label).toBe('我的兴趣专榜');
     expect(DECK_CATEGORY_LABELS.awards.desc).toContain('游戏');
     expect(DECK_CATEGORY_LABELS.awards.desc).toContain('动漫');
     expect(DECK_CATEGORY_LABELS.awards.desc).toContain('影视');
     expect(DECK_CATEGORY_LABELS.awards.desc).toContain('音乐');
     expect(DECK_CATEGORY_LABELS.awards.desc).toContain('阅读');
-    expect(DECK_CATEGORY_LABELS.express.label).toBe('速写与精神食粮');
+    expect(DECK_CATEGORY_LABELS.express.label).toBe('轻量速填');
   });
 });
 
@@ -676,7 +676,7 @@ describe('createBoardFromDeck', () => {
 
     expect(board.year).toBe(2026);
     expect(board.deckId).toBe('classic-2026');
-    expect(board.boardTitle).toBe('2026 · 这一年的私藏清单');
+    expect(board.boardTitle).toBe('2026 · 我的年度总结');
     expect(board.cards).toHaveLength(12);
     expect(board.cards.map((card) => card.order)).toEqual(
       Array.from({ length: 12 }, (_, index) => index),

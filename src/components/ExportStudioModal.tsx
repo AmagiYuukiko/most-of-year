@@ -153,8 +153,8 @@ function PosterBentoMasonry({
     }
   }, []);
 
-  // 圣诞初雪模式下为超出卡顶的厚积雪和顶部小礼盒/雪人留出充足的纵向留白
-  const gap = snowCap ? 44 : 18;
+  // 圣诞初雪模式下为超出卡顶的厚积雪留出舒适纵向留白
+  const gap = snowCap ? 26 : 18;
   const inputs = useMemo<MasonryInputItem[]>(
     () =>
       cards.map((c) => ({
@@ -179,7 +179,7 @@ function PosterBentoMasonry({
   return (
     <div
       style={{ height: `${Math.max(layout.totalHeight, 120)}px` }}
-      className={['relative w-full', snowCap ? 'mt-9' : ''].join(' ')}
+      className={['relative w-full', snowCap ? 'mt-5' : ''].join(' ')}
     >
       {cards.map((card, cardIdx) => {
         const pos = layout.items[card.id];
@@ -895,7 +895,7 @@ export function ExportStudioModal({
 
                   <div className="relative z-10">
                     {layout === 'single' && activeSpotlightCard ? (
-                      <div className={includeSeasonalDecor ? 'mt-7' : ''}>
+                      <div className={includeSeasonalDecor ? 'mt-5' : ''}>
                         <SuperlativeCardView
                           card={activeSpotlightCard}
                           year={board.year}

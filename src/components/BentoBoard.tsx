@@ -251,11 +251,11 @@ export function BentoBoard({
 
   const isMobileViewport = containerWidth > 0 && containerWidth < 640;
   const cols = containerWidth > 0 ? getResponsiveColumns(containerWidth, mobileCols) : mobileCols;
-  // 圣诞初雪模式下为超出卡顶的厚积雪与顶部礼盒/雪人留出充足的纵向间距
+  // 圣诞初雪模式下为超出卡顶的厚积雪留出舒适纵向间距
   const gap = snowCap
     ? isMobileViewport && cols === 2
-      ? 34
-      : 46
+      ? 22
+      : 28
     : isMobileViewport && cols === 2
       ? 12
       : 18;
@@ -331,7 +331,7 @@ export function BentoBoard({
           style={{
             minHeight: layout ? `${Math.max(layout.totalHeight, 260)}px` : '480px',
           }}
-          className={['relative w-full', snowCap ? 'mt-10 sm:mt-10' : ''].join(' ')}
+          className={['relative w-full', snowCap ? 'mt-5 sm:mt-6' : ''].join(' ')}
         >
           {cards.map((card, index) => {
             const pos = layout?.items[card.id];
