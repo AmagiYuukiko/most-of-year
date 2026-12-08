@@ -134,6 +134,27 @@ export async function getLastActiveYear(): Promise<number | undefined> {
   }
 }
 
+export async function getMetaValue(key: string): Promise<string | number | undefined> {
+  if (typeof window === 'undefined') return undefined;
+  try {
+    const db = await getDb();
+    return await db.get('meta', key);
+  } catch {
+    return undefined;
+  }
+}
+
+export async function setMetaValue(key: string, value: string | number): Promise<boolean> {
+  if (typeof window === 'undefined') return false;
+  try {
+    const db = await getDb();
+    await db.put('meta', value, key);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 export async function saveLocalImageBlob(id: string, dataUrl: string): Promise<boolean> {
   if (typeof window === 'undefined') return false;
   try {
@@ -315,6 +336,7 @@ export function sanitizeBoard(raw: unknown): AnnualBoard | undefined {
   return {
     id: typeof obj.id === 'string' && obj.id.trim() ? obj.id : safeRandomId(),
     year,
+    deckId: typeof obj.deckId === 'string' ? obj.deckId : undefined,
     boardTitle:
       typeof obj.boardTitle === 'string' && obj.boardTitle.trim()
         ? obj.boardTitle.trim()

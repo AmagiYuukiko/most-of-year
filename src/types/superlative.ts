@@ -28,6 +28,12 @@ export type ThemeId =
   | 'polaroid-scrapbook' // 拍立得手账风
   | 'bold-tabloid';      // 毒舌红黑报
 
+/** 季节性氛围主题：圣诞飘雪等节日皮肤。 */
+export type SeasonalThemeId = 'christmas-snow' | 'none';
+
+/** 精选榜单分类：综合入门 / 垂类颁奖专榜 / 速填与合集。 */
+export type DeckCategory = 'general' | 'awards' | 'express';
+
 export type CardSize = 'sm' | 'md' | 'wide';
 
 export type PrivacyFilter = 'none' | 'blur' | 'pixelate' | 'silhouette';
@@ -102,6 +108,8 @@ export interface SuperlativeCard {
 export interface AnnualBoard {
   id: string;
   year: number;
+  /** 该看板由哪套精选榜单创建；老备份无此字段，保持向后兼容。 */
+  deckId?: string;
   boardTitle: string;
   authorName?: string;
   bio?: string;
@@ -144,8 +152,14 @@ export interface ModifierPreset {
 
 export interface PresetDeck {
   id: string;
+  /** 严格从 1 开始递增的展示先后顺序。 */
+  order: number;
+  /** 'general' 综合入门 | 'awards' 垂类专榜 | 'express' 速填与合集 */
+  category: DeckCategory;
   name: string;
   tagline: string;
   badge: string;
+  /** 合法 lucide-react 图标名，需与 EntityIcon 支持列表保持一致。 */
+  iconName: string;
   cards: Omit<SuperlativeCard, 'id' | 'order' | 'title'>[];
 }

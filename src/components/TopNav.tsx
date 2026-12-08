@@ -6,21 +6,25 @@ import {
   Download,
   Layers,
   Palette,
+  PanelLeft,
   Plus,
   RotateCcw,
+  Snowflake,
   Sparkles,
   X,
 } from 'lucide-react';
-import type { ThemeId } from '@/types/superlative';
+import type { SeasonalThemeId, ThemeId } from '@/types/superlative';
 import { THEME_LIST, type ThemeVisualSpec } from '@/lib/themes';
 
 interface TopNavProps {
   year: number;
   savedYears: number[];
   theme: ThemeVisualSpec;
+  seasonalTheme: SeasonalThemeId;
   onSwitchYear: (year: number) => void;
   onSetTheme: (theme: ThemeId) => void;
-  onOpenDeckPicker: () => void;
+  onToggleSeasonal: () => void;
+  onOpenMobileSidebar: () => void;
   onOpenRuleBuilder: () => void;
   onOpenExportStudio: () => void;
   onSpinRandomCard: () => void;
@@ -31,9 +35,11 @@ export function TopNav({
   year,
   savedYears,
   theme,
+  seasonalTheme,
   onSwitchYear,
   onSetTheme,
-  onOpenDeckPicker,
+  onToggleSeasonal,
+  onOpenMobileSidebar,
   onOpenRuleBuilder,
   onOpenExportStudio,
   onSpinRandomCard,
@@ -45,28 +51,44 @@ export function TopNav({
     (a, b) => b - a,
   );
 
+  const isSnowOn = seasonalTheme === 'christmas-snow';
+
   return (
     <>
       <nav
         style={{
           backgroundColor: theme.isDark
-            ? 'rgba(19, 17, 22, 0.86)'
-            : 'rgba(247, 241, 229, 0.88)',
+            ? 'rgba(19, 17, 22, 0.88)'
+            : 'rgba(247, 241, 229, 0.9)',
           borderColor: theme.borderColor,
           color: theme.pageText,
         }}
         className="sticky top-0 z-30 border-b backdrop-blur-md"
       >
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-2 px-4 sm:px-6 lg:px-8 h-14 sm:h-16">
-          {/* 左侧：品牌 + 年份切换 */}
-          <div className="flex items-center gap-2.5 sm:gap-3.5 min-w-0">
+        <div className="flex w-full items-center justify-between gap-2 px-3.5 sm:px-6 h-14 sm:h-16">
+          {/* 左侧：移动端工作栏入口 + 品牌 + 年份切换 */}
+          <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+            <button
+              type="button"
+              onClick={onOpenMobileSidebar}
+              aria-label="打开榜单侧边工作栏"
+              style={{
+                backgroundColor: theme.surfaceBg,
+                borderColor: theme.borderColor,
+                color: theme.pageText,
+              }}
+              className="inline-flex lg:hidden h-9 w-9 shrink-0 items-center justify-center rounded-xl border"
+            >
+              <PanelLeft className="h-4 w-4" />
+            </button>
+
             <div className="flex items-center gap-2">
               <span
                 style={{
                   backgroundColor: theme.accentColor,
                   color: theme.isDark ? '#131116' : '#FFFDF8',
                 }}
-                className="flex h-8 w-8 items-center justify-center rounded-xl font-editorial font-bold text-sm shadow-xs"
+                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl font-editorial font-bold text-sm shadow-xs"
               >
                 最
               </span>
@@ -104,6 +126,34 @@ export function TopNav({
 
           {/* 桌面端操作区 */}
           <div className="hidden md:flex items-center gap-2">
+            {/* 圣诞初雪季节主题快捷开关 */}
+            <button
+              type="button"
+              onClick={onToggleSeasonal}
+              title="开启或关闭圣诞飘雪季节主题"
+              style={{
+                backgroundColor: isSnowOn
+                  ? theme.isDark
+                    ? 'rgba(110, 168, 132, 0.16)'
+                    : 'rgba(60, 102, 79, 0.1)'
+                  : theme.surfaceBg,
+                borderColor: isSnowOn
+                  ? theme.isDark
+                    ? 'rgba(110, 168, 132, 0.35)'
+                    : 'rgba(60, 102, 79, 0.28)'
+                  : theme.borderColor,
+                color: isSnowOn
+                  ? theme.isDark
+                    ? '#7AE3B8'
+                    : '#2E5A42'
+                  : theme.mutedText,
+              }}
+              className="inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors"
+            >
+              <Snowflake className="h-3.5 w-3.5" />
+              <span>{isSnowOn ? '圣诞初雪' : '飘雪 · 关'}</span>
+            </button>
+
             {/* 4 套主题胶囊切换 */}
             <div
               style={{
@@ -135,19 +185,6 @@ export function TopNav({
                 );
               })}
             </div>
-
-            <button
-              type="button"
-              onClick={onOpenDeckPicker}
-              style={{
-                backgroundColor: theme.surfaceBg,
-                borderColor: theme.borderColor,
-              }}
-              className="inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-medium hover:opacity-85"
-            >
-              <Layers className="h-3.5 w-3.5" />
-              换套组
-            </button>
 
             <button
               type="button"
@@ -194,16 +231,20 @@ export function TopNav({
           <div className="flex md:hidden items-center gap-1.5">
             <button
               type="button"
-              onClick={onOpenDeckPicker}
-              aria-label="切换套组"
+              onClick={onToggleSeasonal}
+              aria-label="切换圣诞初雪飘雪"
               style={{
-                backgroundColor: theme.surfaceBg,
+                backgroundColor: isSnowOn
+                  ? theme.isDark
+                    ? 'rgba(110, 168, 132, 0.18)'
+                    : 'rgba(60, 102, 79, 0.12)'
+                  : theme.surfaceBg,
                 borderColor: theme.borderColor,
+                color: isSnowOn ? (theme.isDark ? '#7AE3B8' : '#2E5A42') : theme.mutedText,
               }}
-              className="inline-flex h-9 items-center gap-1 rounded-full border px-3 text-xs font-medium"
+              className="inline-flex h-9 w-9 items-center justify-center rounded-full border"
             >
-              <Layers className="h-3.5 w-3.5" />
-              套组
+              <Snowflake className="h-4 w-4" />
             </button>
             <button
               type="button"
@@ -221,7 +262,7 @@ export function TopNav({
         </div>
       </nav>
 
-      {/* 移动端专属底部拇指操作栏（完全适配手机单手操作！） */}
+      {/* 移动端专属底部拇指操作栏 */}
       <div
         style={{
           backgroundColor: theme.isDark
@@ -230,30 +271,30 @@ export function TopNav({
           borderColor: theme.borderColor,
           color: theme.pageText,
         }}
-        className="fixed inset-x-0 bottom-0 z-30 flex md:hidden items-center justify-around border-t px-3 pt-2 pb-safe backdrop-blur-md shadow-[0_-6px_24px_rgba(0,0,0,0.08)]"
+        className="fixed inset-x-0 bottom-0 z-30 flex md:hidden items-center justify-around border-t px-2.5 pt-2 pb-safe backdrop-blur-md shadow-[0_-6px_24px_rgba(0,0,0,0.08)]"
       >
         <button
           type="button"
-          onClick={onOpenRuleBuilder}
-          className="flex flex-col items-center gap-0.5 px-3 py-1 text-[11px] font-medium active:scale-95"
+          onClick={onOpenMobileSidebar}
+          className="flex flex-col items-center gap-0.5 px-2.5 py-1 text-[11px] font-medium active:scale-95"
         >
-          <Plus className="h-5 w-5" style={{ color: theme.accentColor }} />
+          <Layers className="h-5 w-5" style={{ color: theme.accentColor }} />
+          <span>榜单栏</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={onOpenRuleBuilder}
+          className="flex flex-col items-center gap-0.5 px-2.5 py-1 text-[11px] font-medium active:scale-95"
+        >
+          <Plus className="h-5 w-5" style={{ color: theme.mutedText }} />
           <span>新增之最</span>
         </button>
 
         <button
           type="button"
-          onClick={onSpinRandomCard}
-          className="flex flex-col items-center gap-0.5 px-3 py-1 text-[11px] font-medium active:scale-95"
-        >
-          <Dices className="h-5 w-5" style={{ color: theme.mutedText }} />
-          <span>随机灵感</span>
-        </button>
-
-        <button
-          type="button"
           onClick={() => setShowThemePopover(true)}
-          className="flex flex-col items-center gap-0.5 px-3 py-1 text-[11px] font-medium active:scale-95"
+          className="flex flex-col items-center gap-0.5 px-2.5 py-1 text-[11px] font-medium active:scale-95"
         >
           <Sparkles className="h-5 w-5" style={{ color: theme.mutedText }} />
           <span>换风格</span>
@@ -273,7 +314,7 @@ export function TopNav({
         </button>
       </div>
 
-      {/* 移动端主题与快捷设置抽屉 */}
+      {/* 移动端皮肤与氛围快捷抽屉 */}
       {showThemePopover && (
         <div
           className="fixed inset-0 z-50 flex items-end bg-black/45 md:hidden backdrop-blur-[2px]"
@@ -289,7 +330,7 @@ export function TopNav({
             className="w-full rounded-t-3xl border-t p-5 pb-safe space-y-4"
           >
             <div className="flex items-center justify-between">
-              <h3 className="font-editorial text-base font-bold">选择年度特刊皮肤</h3>
+              <h3 className="font-editorial text-base font-bold">特刊皮肤与季节氛围</h3>
               <button
                 type="button"
                 onClick={() => setShowThemePopover(false)}

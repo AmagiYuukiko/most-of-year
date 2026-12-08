@@ -12,7 +12,7 @@ import {
   X,
 } from 'lucide-react';
 import { domToPng } from 'modern-screenshot';
-import type { AnnualBoard, SuperlativeCard, ThemeId } from '@/types/superlative';
+import type { AnnualBoard, SeasonalThemeId, SuperlativeCard, ThemeId } from '@/types/superlative';
 import { formatCardPrompt } from '@/lib/rules/catalog-rules';
 import { THEMES, THEME_LIST, type ThemeVisualSpec } from '@/lib/themes';
 import { sanitizeExportPayload } from '@/lib/storage/db';
@@ -21,12 +21,14 @@ import {
   type MasonryInputItem,
 } from '@/lib/layout/bento-masonry';
 import { SuperlativeCardView } from './SuperlativeCardView';
+import { SeasonalMastheadDecor } from './SeasonalMastheadDecor';
 
 type ExportLayout = 'vertical' | 'grid3' | 'landscape' | 'single';
 
 interface ExportStudioModalProps {
   open: boolean;
   board: AnnualBoard;
+  seasonalTheme: SeasonalThemeId;
   localImages: Record<string, string>;
   onClose: () => void;
   onExportJson: () => Promise<unknown>;
@@ -202,6 +204,7 @@ function PosterBentoMasonry({
 export function ExportStudioModal({
   open,
   board,
+  seasonalTheme,
   localImages,
   onClose,
   onExportJson,
@@ -212,6 +215,9 @@ export function ExportStudioModal({
   const [posterThemeId, setPosterThemeId] = useState<ThemeId>(board.theme);
   const [onlyFilled, setOnlyFilled] = useState(true);
   const [balanceBottom, setBalanceBottom] = useState(false);
+  const [includeSeasonalDecor, setIncludeSeasonalDecor] = useState(
+    seasonalTheme === 'christmas-snow',
+  );
   const [showFooterSignature, setShowFooterSignature] = useState(true);
   const [spotlightCardId, setSpotlightCardId] = useState<string>('');
   const [exporting, setExporting] = useState(false);
@@ -227,8 +233,9 @@ export function ExportStudioModal({
   useEffect(() => {
     if (open) {
       setPosterThemeId(board.theme);
+      setIncludeSeasonalDecor(seasonalTheme === 'christmas-snow');
     }
-  }, [open, board.theme]);
+  }, [open, board.theme, seasonalTheme]);
 
   useEffect(() => {
     if (!open) return;
@@ -590,6 +597,15 @@ export function ExportStudioModal({
                 </label>
               )}
               <label className="flex items-center justify-between gap-2 text-xs cursor-pointer">
+                <span>海报附带圣诞初雪刊头装饰</span>
+                <input
+                  type="checkbox"
+                  checked={includeSeasonalDecor}
+                  onChange={(e) => setIncludeSeasonalDecor(e.target.checked)}
+                  className="h-4 w-4 accent-[#C65336]"
+                />
+              </label>
+              <label className="flex items-center justify-between gap-2 text-xs cursor-pointer">
                 <span>显示底部刊号与日期水印</span>
                 <input
                   type="checkbox"
@@ -678,12 +694,17 @@ export function ExportStudioModal({
                     className="pb-6 mb-6 border-b flex items-end justify-between gap-4"
                   >
                     <div>
-                      <div className="flex items-center gap-2 font-mono-meta text-[11px] uppercase tracking-[0.2em] opacity-70">
-                        <Sparkles
-                          className="h-3.5 w-3.5"
-                          style={{ color: posterTheme.accentColor }}
-                        />
-                        <span>ANNUAL SUPERLATIVES · VOL. {board.year}</span>
+                      <div className="flex flex-wrap items-center gap-2 font-mono-meta text-[11px] uppercase tracking-[0.2em] opacity-80">
+                        <span className="inline-flex items-center gap-1.5">
+                          <Sparkles
+                            className="h-3.5 w-3.5"
+                            style={{ color: posterTheme.accentColor }}
+                          />
+                          <span>ANNUAL SUPERLATIVES · VOL. {board.year}</span>
+                        </span>
+                        {includeSeasonalDecor && (
+                          <SeasonalMastheadDecor theme={posterTheme} compact />
+                        )}
                       </div>
                       <h1 className="font-editorial mt-2 text-3xl sm:text-4xl font-bold tracking-tight">
                         {board.boardTitle}

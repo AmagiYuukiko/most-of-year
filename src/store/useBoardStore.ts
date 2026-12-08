@@ -6,10 +6,12 @@ import type {
   BoardExportPayload,
   CardSize,
   MoodCategory,
+  SeasonalThemeId,
   SuperlativeCard,
   ThemeId,
 } from '@/types/superlative';
 import {
+  PRESET_DECKS,
   createBoardFromDeck,
   createCardFromRule,
   safeRandomId,
@@ -18,6 +20,7 @@ import {
   buildExportPayload,
   deleteLocalImageBlob,
   getLastActiveYear,
+  getMetaValue,
   listSavedYears,
   loadAllLocalImages,
   loadBoardByYear,
@@ -26,6 +29,7 @@ import {
   saveBoard,
   saveLocalImageBlob,
   setActiveYearMeta,
+  setMetaValue,
 } from '@/lib/storage/db';
 
 const DEFAULT_YEAR = Math.max(2026, new Date().getFullYear());
@@ -37,13 +41,27 @@ interface BoardState {
   activeCardId: string | null;
   activeMoodFilter: MoodCategory | 'all';
   isHydrated: boolean;
+  needsOnboarding: boolean;
+  guideDismissed: boolean;
+  seasonalTheme: SeasonalThemeId;
   storageStatus: 'ok' | 'degraded';
   toastMessage: string | null;
   canUndo: boolean;
   lastSnapshot: AnnualBoard | null;
 
-  // Lifecycle
+  // Lifecycle & Onboarding
   hydrate: () => Promise<void>;
+  completeOnboarding: (params: {
+    deckId: string;
+    authorName?: string;
+    year?: number;
+    loadDemo?: boolean;
+  }) => void;
+  reopenOnboarding: () => void;
+  cancelOnboarding: () => void;
+  dismissGuide: () => void;
+  toggleSeasonalTheme: () => void;
+  setSeasonalTheme: (seasonal: SeasonalThemeId) => void;
   flushPersist: () => Promise<void>;
   showToast: (msg: string, opts?: { allowUndo?: boolean }) => void;
   clearToast: () => void;
@@ -126,6 +144,9 @@ export const useBoardStore = create<BoardState>((set, get) => ({
   activeCardId: null,
   activeMoodFilter: 'all',
   isHydrated: false,
+  needsOnboarding: false,
+  guideDismissed: false,
+  seasonalTheme: 'christmas-snow',
   storageStatus: 'ok',
   toastMessage: null,
   canUndo: false,
@@ -166,29 +187,42 @@ export const useBoardStore = create<BoardState>((set, get) => ({
   hydrate: async () => {
     if (get().isHydrated) return;
     try {
-      const [writable, lastYear, savedYears, localImages] = await Promise.all([
-        probeStorageWritable(),
-        getLastActiveYear(),
-        listSavedYears(),
-        loadAllLocalImages(),
-      ]);
+      const [writable, lastYear, savedYears, localImages, onboardedMeta, guideMeta, seasonalMeta] =
+        await Promise.all([
+          probeStorageWritable(),
+          getLastActiveYear(),
+          listSavedYears(),
+          loadAllLocalImages(),
+          getMetaValue('onboarded'),
+          getMetaValue('guideDismissed'),
+          getMetaValue('seasonalTheme'),
+        ]);
 
       const targetYear = lastYear ?? DEFAULT_YEAR;
-      let board = await loadBoardByYear(targetYear);
+      const existingBoard = await loadBoardByYear(targetYear);
+      const hasAnyFilled = Boolean(
+        existingBoard?.cards.some((c) => c.title.trim().length > 0),
+      );
+      const hasOnboarded = onboardedMeta === 1 || hasAnyFilled;
+
+      let board = existingBoard;
       if (!board) {
         board = createBoardFromDeck('classic-2026', targetYear);
         board.boardTitle = `${targetYear} · 我的年度之最`;
         board.bio = '把这一年爱过的、去过的、单曲循环和忍无可忍的，都诚实存进这本特刊。';
-        if (writable) {
-          await saveBoard(board);
-        }
       }
+
+      const seasonalTheme: SeasonalThemeId =
+        seasonalMeta === 'none' ? 'none' : 'christmas-snow';
 
       const yearsSet = new Set<number>([DEFAULT_YEAR, DEFAULT_YEAR - 1, targetYear, ...savedYears]);
       set({
         board,
         savedYears: Array.from(yearsSet).sort((a, b) => b - a),
         localImages,
+        needsOnboarding: !hasOnboarded,
+        guideDismissed: guideMeta === 1,
+        seasonalTheme,
         storageStatus: writable ? 'ok' : 'degraded',
         isHydrated: true,
       });
@@ -201,20 +235,94 @@ export const useBoardStore = create<BoardState>((set, get) => ({
         board: fallback,
         savedYears: [DEFAULT_YEAR, DEFAULT_YEAR - 1],
         localImages: {},
+        needsOnboarding: true,
+        guideDismissed: false,
+        seasonalTheme: 'christmas-snow',
         storageStatus: 'degraded',
         isHydrated: true,
       });
     }
   },
 
+  completeOnboarding: ({ deckId, authorName, year, loadDemo }) => {
+    const current = get().board;
+    const targetYear = year ?? current?.year ?? DEFAULT_YEAR;
+    const currentTheme = current?.theme ?? 'editorial-paper';
+    const deck = PRESET_DECKS.find((d) => d.id === deckId) ?? PRESET_DECKS[0]!;
+    const cleanName = authorName?.trim() || undefined;
+
+    if (current && current.cards.some((c) => c.title.trim().length > 0)) {
+      set({ lastSnapshot: current });
+    }
+
+    const fresh = createBoardFromDeck(deck.id, targetYear);
+    fresh.theme = currentTheme;
+    fresh.authorName = cleanName;
+    fresh.boardTitle = cleanName
+      ? `${targetYear} · ${cleanName} 的${deck.name}`
+      : `${targetYear} · ${deck.name}`;
+    fresh.bio = deck.tagline;
+
+    void setMetaValue('onboarded', 1);
+    schedulePersist(fresh, set, true);
+    const yearsSet = new Set<number>([...get().savedYears, targetYear]);
+    set({
+      needsOnboarding: false,
+      savedYears: Array.from(yearsSet).sort((a, b) => b - a),
+      activeCardId: null,
+      activeMoodFilter: 'all',
+    });
+
+    if (loadDemo) {
+      get().loadShowcaseDemo();
+    } else {
+      get().showToast(`已开启「${deck.name}」，点击任意卡片即可搜图或填写`, {
+        allowUndo: Boolean(get().lastSnapshot),
+      });
+    }
+  },
+
+  reopenOnboarding: () => {
+    set({ needsOnboarding: true, activeCardId: null });
+  },
+
+  cancelOnboarding: () => {
+    set({ needsOnboarding: false });
+    void setMetaValue('onboarded', 1);
+  },
+
+  dismissGuide: () => {
+    set({ guideDismissed: true });
+    void setMetaValue('guideDismissed', 1);
+  },
+
+  setSeasonalTheme: (seasonal) => {
+    set({ seasonalTheme: seasonal });
+    void setMetaValue('seasonalTheme', seasonal);
+  },
+
+  toggleSeasonalTheme: () => {
+    const next: SeasonalThemeId =
+      get().seasonalTheme === 'christmas-snow' ? 'none' : 'christmas-snow';
+    set({ seasonalTheme: next });
+    void setMetaValue('seasonalTheme', next);
+    get().showToast(
+      next === 'christmas-snow' ? '❄️ 已开启圣诞初雪季节氛围' : '已关闭飘雪氛围',
+    );
+  },
+
   switchYear: async (year) => {
     await get().flushPersist();
     const existing = await loadBoardByYear(year);
     const currentTheme = get().board?.theme ?? 'editorial-paper';
+    const currentAuthor = get().board?.authorName;
     let nextBoard = existing;
     if (!nextBoard) {
       nextBoard = createBoardFromDeck('classic-2026', year);
-      nextBoard.boardTitle = `${year} · 我的年度之最`;
+      nextBoard.boardTitle = currentAuthor
+        ? `${year} · ${currentAuthor} 的年度之最`
+        : `${year} · 我的年度之最`;
+      nextBoard.authorName = currentAuthor;
       nextBoard.bio = `记录 ${year} 年最值得纪念与吐槽的一切。`;
       nextBoard.theme = currentTheme;
       const ok = await saveBoard(nextBoard);
@@ -248,6 +356,7 @@ export const useBoardStore = create<BoardState>((set, get) => ({
   applyDeck: (deckId, mode) => {
     const current = get().board;
     if (!current) return;
+    const deck = PRESET_DECKS.find((d) => d.id === deckId);
     const fresh = createBoardFromDeck(deckId, current.year);
     if (mode === 'replace') {
       set({ lastSnapshot: current });
@@ -256,16 +365,20 @@ export const useBoardStore = create<BoardState>((set, get) => ({
         id: current.id,
         theme: current.theme,
         authorName: current.authorName,
-        bio: current.bio,
+        boardTitle: current.authorName && deck
+          ? `${current.year} · ${current.authorName} 的${deck.name}`
+          : fresh.boardTitle,
+        bio: deck?.tagline ?? current.bio,
       };
       schedulePersist(next, set, true);
-      set({ activeCardId: null, activeMoodFilter: 'all' });
-      get().showToast(`已切换套组：${fresh.boardTitle}`, { allowUndo: true });
+      set({ activeCardId: null, activeMoodFilter: 'all', needsOnboarding: false });
+      void setMetaValue('onboarded', 1);
+      get().showToast(`已切换榜单：${deck?.name ?? fresh.boardTitle}`, { allowUndo: true });
     } else {
       const baseOrder = current.cards.length;
       const appended = fresh.cards.map((c, idx) => ({ ...c, order: baseOrder + idx }));
       schedulePersist({ ...current, cards: [...current.cards, ...appended] }, set, true);
-      get().showToast(`已追加 ${appended.length} 张新卡片`);
+      get().showToast(`已追加「${deck?.name ?? '新套组'}」${appended.length} 张卡片`);
     }
   },
 
@@ -373,17 +486,23 @@ export const useBoardStore = create<BoardState>((set, get) => ({
       };
     });
 
+    const author = current.authorName?.trim();
     schedulePersist(
       {
         ...current,
-        boardTitle: `${current.year} · 我的年度之最`,
-        authorName: current.authorName || 'Saki',
+        deckId: 'classic-2026',
+        boardTitle: author
+          ? `${current.year} · ${author} 的年度之最`
+          : `${current.year} · 我的年度之最`,
+        authorName: author || undefined,
         bio: '把这一年爱过的、去过的、单曲循环和忍无可忍的，都诚实存进这本特刊。',
         cards: populatedCards,
       },
       set,
       true,
     );
+    set({ needsOnboarding: false });
+    void setMetaValue('onboarded', 1);
     get().showToast('已载入示例灵感，点任意卡片可搜封面或修改', { allowUndo: true });
   },
 
@@ -529,7 +648,6 @@ export const useBoardStore = create<BoardState>((set, get) => ({
     );
     schedulePersist({ ...board, cards: nextCards }, set, true);
 
-    // 仅在新图确认落盘成功且无其他卡片引用旧图时，清理旧 blob
     if (saved && oldBlobId) {
       const stillUsed = nextCards.some((c) => c.image?.localBlobId === oldBlobId);
       if (!stillUsed) {
@@ -589,11 +707,13 @@ export const useBoardStore = create<BoardState>((set, get) => ({
       set({ storageStatus: 'degraded' });
     }
 
+    void setMetaValue('onboarded', 1);
     const yearsSet = new Set<number>([...get().savedYears, sanitized.board.year]);
     set({
       board: sanitized.board,
       localImages: mergedImages,
       savedYears: Array.from(yearsSet).sort((a, b) => b - a),
+      needsOnboarding: false,
       activeCardId: null,
       activeMoodFilter: 'all',
     });

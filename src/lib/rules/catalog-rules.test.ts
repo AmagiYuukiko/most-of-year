@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'bun:test';
-import type { EntityType, MoodCategory } from '@/types/superlative';
+import type { DeckCategory, EntityType, MoodCategory, PresetDeck } from '@/types/superlative';
 import {
+  DECK_CATEGORY_LABELS,
   ENTITY_SCHEMAS,
   MODIFIER_PRESETS,
   MOOD_CONFIGS,
@@ -8,6 +9,7 @@ import {
   createBoardFromDeck,
   createCardFromRule,
   formatCardPrompt,
+  getOrderedPresetDecks,
   getRandomSuperlativeIdea,
   inferMoodForModifier,
 } from './catalog-rules';
@@ -74,6 +76,60 @@ const REQUIRED_MODIFIERS = [
   '值消费',
   '智商税',
 ];
+
+/** 垂类专榜需要的高质量评价词（游戏 / 动漫 / 影视 / 音乐 / 阅读）。 */
+const VERTICAL_MODIFIERS = [
+  '动作',
+  '剧情',
+  '美术',
+  '独立',
+  '联机',
+  '电子榨菜',
+  '受苦',
+  '霸权',
+  '神回',
+  '催泪',
+  '烧脑',
+  '视听震撼',
+  '解压',
+  '下饭',
+  '单曲循环',
+  '冠军',
+];
+
+const DECK_CATEGORIES: DeckCategory[] = ['general', 'awards', 'express'];
+
+const DECK_ORDER = [
+  'classic-2026',
+  'red-black-list',
+  'game-awards',
+  'anime-awards',
+  'cinema-awards',
+  'music-awards',
+  'reading-awards',
+  'quick-grid-9',
+  'acgn-culture',
+];
+
+const DECK_CATEGORY_BY_ID: Record<string, DeckCategory> = {
+  'classic-2026': 'general',
+  'red-black-list': 'general',
+  'game-awards': 'awards',
+  'anime-awards': 'awards',
+  'cinema-awards': 'awards',
+  'music-awards': 'awards',
+  'reading-awards': 'awards',
+  'quick-grid-9': 'express',
+  'acgn-culture': 'express',
+};
+
+const DECK_CARD_COUNTS = [12, 10, 10, 10, 10, 9, 8, 9, 9];
+
+function findDeck(id: string): PresetDeck {
+  const deck = PRESET_DECKS.find((item) => item.id === id);
+  if (!deck) throw new Error(`缺少榜单：${id}`);
+  return deck;
+}
 
 describe('MOOD_CONFIGS', () => {
   test('覆盖全部 5 大情绪象限', () => {
@@ -148,8 +204,8 @@ describe('ENTITY_SCHEMAS', () => {
 });
 
 describe('MODIFIER_PRESETS', () => {
-  test('至少 24 个评价词，id 唯一', () => {
-    expect(MODIFIER_PRESETS.length).toBeGreaterThanOrEqual(24);
+  test('词库已扩充到 50 个以上，id 唯一', () => {
+    expect(MODIFIER_PRESETS.length).toBeGreaterThanOrEqual(50);
     const ids = MODIFIER_PRESETS.map((preset) => preset.id);
     expect(new Set(ids).size).toBe(ids.length);
   });
@@ -159,15 +215,21 @@ describe('MODIFIER_PRESETS', () => {
     expect([...moods].sort()).toEqual([...MOODS].sort());
   });
 
-  test('label 不含“最”，displayLabel 统一以“最”开头', () => {
+  test('label 不含“最”，displayLabel 以“最”或“年度”开头', () => {
     for (const preset of MODIFIER_PRESETS) {
-      expect(preset.label.startsWith('最')).toBe(false);
-      // “年度关键词”是刻意保留的自然说法，其余评价词统一以“最”开头。
-      expect(preset.displayLabel.startsWith('最') || preset.displayLabel === '年度关键词').toBe(
-        true,
-      );
+      expect(preset.label.includes('最')).toBe(false);
+      expect(
+        preset.displayLabel.startsWith('最') || preset.displayLabel.startsWith('年度'),
+      ).toBe(true);
       expect(preset.stampText.length).toBeGreaterThan(0);
       expect(preset.cnStampText.length).toBeGreaterThan(0);
+    }
+  });
+
+  test('displayLabel 与 label 均能被 findModifierPreset 命中原象限', () => {
+    for (const preset of MODIFIER_PRESETS) {
+      expect(inferMoodForModifier(preset.label)).toBe(preset.mood);
+      expect(inferMoodForModifier(preset.displayLabel)).toBe(preset.mood);
     }
   });
 
@@ -176,6 +238,17 @@ describe('MODIFIER_PRESETS', () => {
     for (const required of REQUIRED_MODIFIERS) {
       expect(labels).toContain(required);
     }
+  });
+
+  test('包含游戏 / 动漫 / 影视 / 音乐 / 阅读专榜所需的评价词', () => {
+    const labels = MODIFIER_PRESETS.map((preset) => preset.label);
+    for (const required of VERTICAL_MODIFIERS) {
+      expect(labels).toContain(required);
+    }
+    // label 不允许含“最”，因此“年度最佳”以 label=冠军 + displayLabel 承载。
+    expect(MODIFIER_PRESETS.find((preset) => preset.label === '冠军')!.displayLabel).toBe(
+      '年度最佳',
+    );
   });
 
   test('每个预设的建议实体均合法且非空', () => {
@@ -188,28 +261,83 @@ describe('MODIFIER_PRESETS', () => {
   });
 });
 
-describe('PRESET_DECKS', () => {
-  test('恰好 4 套套组，id 与卡片数符合约定', () => {
-    expect(PRESET_DECKS.map((deck) => deck.id)).toEqual([
-      'classic-2026',
-      'acgn-culture',
-      'red-black-list',
-      'quick-grid-9',
-    ]);
-    expect(PRESET_DECKS.map((deck) => deck.cards.length)).toEqual([12, 9, 10, 9]);
+describe('DECK_CATEGORY_LABELS', () => {
+  test('覆盖三大分类且文案完整', () => {
+    expect(Object.keys(DECK_CATEGORY_LABELS).sort()).toEqual([...DECK_CATEGORIES].sort());
+    for (const category of DECK_CATEGORIES) {
+      const meta = DECK_CATEGORY_LABELS[category];
+      expect(meta.label.length).toBeGreaterThan(0);
+      expect(meta.desc.length).toBeGreaterThan(0);
+    }
   });
 
-  test('套组元信息完整，卡片不携带 id / order / title', () => {
+  test('分类文案与任务约定一致', () => {
+    expect(DECK_CATEGORY_LABELS.general.label).toBe('综合与红黑榜');
+    expect(DECK_CATEGORY_LABELS.awards.label).toBe('垂类颁奖专榜');
+    expect(DECK_CATEGORY_LABELS.awards.desc).toContain('游戏');
+    expect(DECK_CATEGORY_LABELS.awards.desc).toContain('动漫');
+    expect(DECK_CATEGORY_LABELS.awards.desc).toContain('影视');
+    expect(DECK_CATEGORY_LABELS.awards.desc).toContain('音乐');
+    expect(DECK_CATEGORY_LABELS.awards.desc).toContain('阅读');
+    expect(DECK_CATEGORY_LABELS.express.label).toBe('速填与全能合集');
+  });
+});
+
+describe('PRESET_DECKS', () => {
+  test('恰好 9 套榜单，order 严格递增 1..9 且 id 唯一', () => {
+    expect(PRESET_DECKS).toHaveLength(9);
+    expect(PRESET_DECKS.map((deck) => deck.order)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9]);
+    expect(PRESET_DECKS.map((deck) => deck.id).sort()).toEqual([...DECK_ORDER].sort());
+    expect(PRESET_DECKS.map((deck) => deck.id)).toEqual(DECK_ORDER);
+  });
+
+  test('卡片数与分类符合约定', () => {
+    expect(PRESET_DECKS.map((deck) => deck.cards.length)).toEqual(DECK_CARD_COUNTS);
+    for (const deck of PRESET_DECKS) {
+      expect(deck.category).toBe(DECK_CATEGORY_BY_ID[deck.id]!);
+    }
+  });
+
+  test('三大分类全覆盖：2 套综合 + 5 套垂类 + 2 套速填', () => {
+    const byCategory = (category: DeckCategory) =>
+      PRESET_DECKS.filter((deck) => deck.category === category).map((deck) => deck.id);
+
+    expect(byCategory('general')).toEqual(['classic-2026', 'red-black-list']);
+    expect(byCategory('awards')).toEqual([
+      'game-awards',
+      'anime-awards',
+      'cinema-awards',
+      'music-awards',
+      'reading-awards',
+    ]);
+    expect(byCategory('express')).toEqual(['quick-grid-9', 'acgn-culture']);
+  });
+
+  test('套组元信息完整，图标名在 EntityIcon 支持列表内', () => {
     for (const deck of PRESET_DECKS) {
       expect(deck.name.length).toBeGreaterThan(0);
       expect(deck.tagline.length).toBeGreaterThan(0);
       expect(deck.badge.length).toBeGreaterThan(0);
+      expect(typeof deck.iconName).toBe('string');
+      expect(LUCIDE_ICONS).toContain(deck.iconName);
+    }
+  });
+
+  test('每套榜单首张主奖卡为 wide 突出主视觉', () => {
+    for (const deck of PRESET_DECKS) {
+      expect(deck.cards[0]?.size).toBe('wide');
+    }
+  });
+
+  test('卡片不携带 id / order / title，实体与情绪合法', () => {
+    for (const deck of PRESET_DECKS) {
       for (const card of deck.cards) {
         expect(card).not.toHaveProperty('id');
         expect(card).not.toHaveProperty('order');
         expect(card).not.toHaveProperty('title');
         expect(ENTITY_TYPES).toContain(card.entityType);
         expect(MOODS).toContain(card.mood);
+        expect(card.stampText?.length).toBeGreaterThan(0);
       }
     }
   });
@@ -224,7 +352,7 @@ describe('PRESET_DECKS', () => {
   });
 
   test('classic-2026 覆盖人物、景点、歌、歌手、动漫、影视、书与年度情绪', () => {
-    const deck = PRESET_DECKS.find((item) => item.id === 'classic-2026')!;
+    const deck = findDeck('classic-2026');
     const prompts = deck.cards.map((card) => formatCardPrompt(card, 2026));
 
     expect(prompts).toContain('2026 最喜欢的人');
@@ -242,18 +370,158 @@ describe('PRESET_DECKS', () => {
   });
 
   test('red-black-list 以 5 组红黑对照成对呈现', () => {
-    const deck = PRESET_DECKS.find((item) => item.id === 'red-black-list')!;
-    expect(deck.cards[0].entityType).toBe(deck.cards[1].entityType);
-    expect(deck.cards[2].entityType).toBe(deck.cards[3].entityType);
-    expect(deck.cards[4].entityType).toBe(deck.cards[5].entityType);
-    expect(deck.cards[6].entityType).toBe(deck.cards[7].entityType);
-    expect(deck.cards[8].entityType).toBe(deck.cards[9].entityType);
-
-    // 红黑成对：每组两侧评价词与印章都不同，一正一负。
+    const deck = findDeck('red-black-list');
+    expect(deck.cards).toHaveLength(10);
     for (let i = 0; i < deck.cards.length; i += 2) {
+      expect(deck.cards[i].entityType).toBe(deck.cards[i + 1].entityType);
       expect(deck.cards[i].modifier).not.toBe(deck.cards[i + 1].modifier);
       expect(deck.cards[i].stampText).not.toBe(deck.cards[i + 1].stampText);
     }
+    // 一正一负：每组共享实体但评价相反，全榜同时覆盖红榜与黑榜情绪。
+    for (let i = 0; i < deck.cards.length; i += 2) {
+      expect(deck.cards[i].modifier).not.toBe(deck.cards[i + 1].modifier);
+    }
+    const moods = deck.cards.map((card) => card.mood);
+    for (const mood of ['beloved', 'lifestyle', 'spicy', 'bittersweet'] as MoodCategory[]) {
+      expect(moods).toContain(mood);
+    }
+  });
+
+  test('game-awards：10 张 TGA 风游戏专榜，正反情绪兼备', () => {
+    const deck = findDeck('game-awards');
+    const entityTypes = deck.cards.map((card) => card.entityType);
+    const moods = deck.cards.map((card) => card.mood);
+    const prompts = deck.cards.map((card) => formatCardPrompt(card, 2026));
+
+    expect(deck.category).toBe('awards');
+    expect(deck.cards).toHaveLength(10);
+    expect(entityTypes.filter((type) => type === 'game')).toHaveLength(9);
+    expect(entityTypes).toContain('moment');
+    expect(moods).toContain('beloved');
+    expect(moods).toContain('spicy');
+    expect(moods).toContain('bittersweet');
+    expect(prompts).toContain('2026 年度最佳游戏');
+    expect(prompts).toContain('2026 最杀时间电子榨菜');
+    expect(prompts).toContain('2026 最佳联机开黑游戏');
+    expect(prompts).toContain('2026 最过誉 / 高开低走游戏');
+    expect(prompts).toContain('2026 最受苦 / 破防名场面');
+  });
+
+  test('anime-awards：10 张动漫专榜，含霸权 / 神回 / 意难平', () => {
+    const deck = findDeck('anime-awards');
+    const entityTypes = deck.cards.map((card) => card.entityType);
+    const moods = deck.cards.map((card) => card.mood);
+    const prompts = deck.cards.map((card) => formatCardPrompt(card, 2026));
+
+    expect(deck.category).toBe('awards');
+    expect(entityTypes.filter((type) => type === 'anime')).toHaveLength(9);
+    expect(entityTypes).toContain('person');
+    expect(moods).toContain('beloved');
+    expect(moods).toContain('bittersweet');
+    expect(moods).toContain('discovery');
+    expect(moods).toContain('spicy');
+    expect(prompts).toContain('2026 年度霸权 / 最爱动画');
+    expect(prompts).toContain('2026 最佳剧情 / 神回动画');
+    expect(prompts).toContain('2026 最意难平动画');
+    expect(prompts).toContain('2026 最相见恨晚补番');
+    expect(prompts).toContain('2026 最过誉 / 高开低走番');
+  });
+
+  test('cinema-awards：10 张影视专榜，覆盖最佳与最烂两端', () => {
+    const deck = findDeck('cinema-awards');
+    const entityTypes = deck.cards.map((card) => card.entityType);
+    const moods = deck.cards.map((card) => card.mood);
+    const prompts = deck.cards.map((card) => formatCardPrompt(card, 2026));
+
+    expect(deck.category).toBe('awards');
+    expect(entityTypes.filter((type) => type === 'movie_tv')).toHaveLength(9);
+    expect(entityTypes).toContain('quote');
+    expect(moods).toContain('beloved');
+    expect(moods).toContain('spicy');
+    expect(moods).toContain('discovery');
+    expect(prompts).toContain('2026 年度最佳电影');
+    expect(prompts).toContain('2026 最催泪 / 破防影视');
+    expect(prompts).toContain('2026 最烧脑 / 反转神作');
+    expect(prompts).toContain('2026 最浪费时间烂片');
+    expect(prompts).toContain('2026 年度最难忘台词');
+  });
+
+  test('music-awards：9 张音乐专榜，含歌手 / 播客 / 歌词', () => {
+    const deck = findDeck('music-awards');
+    const entityTypes = deck.cards.map((card) => card.entityType);
+    const moods = deck.cards.map((card) => card.mood);
+    const prompts = deck.cards.map((card) => formatCardPrompt(card, 2026));
+
+    expect(deck.category).toBe('awards');
+    expect(deck.cards).toHaveLength(9);
+    expect(entityTypes.filter((type) => type === 'song')).toHaveLength(5);
+    expect(entityTypes).toContain('artist');
+    expect(entityTypes).toContain('podcast');
+    expect(entityTypes).toContain('quote');
+    expect(moods).toContain('beloved');
+    expect(moods).toContain('bittersweet');
+    expect(moods).toContain('lifestyle');
+    expect(moods).toContain('spicy');
+    expect(prompts).toContain('2026 年度单曲循环王');
+    expect(prompts).toContain('2026 年度最爱歌手 / 乐队');
+    expect(prompts).toContain('2026 深夜最 emo 的歌');
+    expect(prompts).toContain('2026 最爱听的播客');
+    expect(prompts).toContain('2026 年度最触动歌词');
+  });
+
+  test('reading-awards：8 张阅读专榜，含书籍 / 摘录 / 阅读角落', () => {
+    const deck = findDeck('reading-awards');
+    const entityTypes = deck.cards.map((card) => card.entityType);
+    const moods = deck.cards.map((card) => card.mood);
+    const prompts = deck.cards.map((card) => formatCardPrompt(card, 2026));
+
+    expect(deck.category).toBe('awards');
+    expect(deck.cards).toHaveLength(8);
+    expect(entityTypes.filter((type) => type === 'book')).toHaveLength(6);
+    expect(entityTypes).toContain('quote');
+    expect(entityTypes).toContain('place');
+    expect(moods).toContain('discovery');
+    expect(moods).toContain('bittersweet');
+    expect(moods).toContain('spicy');
+    expect(prompts).toContain('2026 年度最佳书籍');
+    expect(prompts).toContain('2026 最改变认知的书');
+    expect(prompts).toContain('2026 最意难平 / 后劲最大的书');
+    expect(prompts).toContain('2026 年度最喜欢的一句摘录');
+    expect(prompts).toContain('2026 最喜欢的阅读角落');
+  });
+
+  test('两组 express 榜单保持速填与全能的原始定位', () => {
+    const quick = findDeck('quick-grid-9');
+    const acgn = findDeck('acgn-culture');
+
+    expect(quick.category).toBe('express');
+    expect(quick.cards).toHaveLength(9);
+    expect(acgn.category).toBe('express');
+    expect(acgn.cards).toHaveLength(9);
+    expect(acgn.cards.map((card) => formatCardPrompt(card, 2026))).toContain(
+      '2026 最喜欢的动漫',
+    );
+  });
+});
+
+describe('getOrderedPresetDecks', () => {
+  test('按 order 升序返回全部 9 套榜单', () => {
+    const decks = getOrderedPresetDecks();
+    expect(decks).toHaveLength(9);
+    expect(decks.map((deck) => deck.id)).toEqual(DECK_ORDER);
+    expect(decks.map((deck) => deck.order)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9]);
+  });
+
+  test('返回的是副本，改动不影响原始词库', () => {
+    const decks = getOrderedPresetDecks();
+    expect(decks).not.toBe(PRESET_DECKS);
+    expect(decks[0]).not.toBe(PRESET_DECKS[0]);
+    expect(decks[0].cards).not.toBe(PRESET_DECKS[0].cards);
+
+    decks.reverse();
+    decks[0].cards.pop();
+    expect(PRESET_DECKS.map((deck) => deck.id)).toEqual(DECK_ORDER);
+    expect(findDeck('acgn-culture').cards).toHaveLength(9);
   });
 });
 
@@ -403,11 +671,12 @@ describe('createBoardFromDeck', () => {
     expect(board.theme).toBe('editorial-paper');
   });
 
-  test('按套组初始化完整看板与顺序', () => {
+  test('按套组初始化完整看板与顺序，并写入 deckId', () => {
     const board = createBoardFromDeck('classic-2026', 2026);
 
     expect(board.year).toBe(2026);
-    expect(board.boardTitle).toBe('2026 · 年度全景');
+    expect(board.deckId).toBe('classic-2026');
+    expect(board.boardTitle).toBe('2026 · 年度全景综合榜');
     expect(board.cards).toHaveLength(12);
     expect(board.cards.map((card) => card.order)).toEqual(
       Array.from({ length: 12 }, (_, index) => index),
@@ -417,11 +686,26 @@ describe('createBoardFromDeck', () => {
     expect(board.updatedAt).toBeGreaterThan(0);
   });
 
-  test('每套预设都能独立初始化，卡片数与套组一致', () => {
+  test('每套预设都能独立初始化，卡片数、deckId 与套组一致', () => {
     for (const deck of PRESET_DECKS) {
       const board = createBoardFromDeck(deck.id, 2026);
+      expect(board.deckId).toBe(deck.id);
+      expect(board.boardTitle).toBe(`2026 · ${deck.name}`);
       expect(board.cards).toHaveLength(deck.cards.length);
-      expect(board.cards.every((card) => card.mood === card.mood)).toBe(true);
+      expect(board.cards.map((card) => card.order)).toEqual(
+        Array.from({ length: deck.cards.length }, (_, index) => index),
+      );
+      expect(new Set(board.cards.map((card) => card.id)).size).toBe(deck.cards.length);
+    }
+  });
+
+  test('垂类专榜初始化后保留主奖 wide 卡与正反情绪卡', () => {
+    for (const deckId of ['game-awards', 'anime-awards', 'cinema-awards', 'music-awards', 'reading-awards']) {
+      const board = createBoardFromDeck(deckId, 2026);
+      expect(board.cards[0].size).toBe('wide');
+      const moods = new Set(board.cards.map((card) => card.mood));
+      expect(moods.has('beloved')).toBe(true);
+      expect(moods.has('spicy')).toBe(true);
     }
   });
 

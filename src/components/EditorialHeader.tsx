@@ -2,12 +2,14 @@
 
 import { useState } from 'react';
 import { Pencil, Sparkles, Wand2 } from 'lucide-react';
-import type { AnnualBoard } from '@/types/superlative';
+import type { AnnualBoard, SeasonalThemeId } from '@/types/superlative';
 import type { ThemeVisualSpec } from '@/lib/themes';
+import { SeasonalMastheadDecor } from './SeasonalMastheadDecor';
 
 interface EditorialHeaderProps {
   board: AnnualBoard;
   theme: ThemeVisualSpec;
+  seasonalTheme: SeasonalThemeId;
   filledCount: number;
   totalCount: number;
   onUpdateMeta: (
@@ -19,6 +21,7 @@ interface EditorialHeaderProps {
 export function EditorialHeader({
   board,
   theme,
+  seasonalTheme,
   filledCount,
   totalCount,
   onUpdateMeta,
@@ -27,16 +30,17 @@ export function EditorialHeader({
   const [editingMeta, setEditingMeta] = useState(false);
 
   const progress = totalCount > 0 ? Math.round((filledCount / totalCount) * 100) : 0;
+  const hasAuthor = Boolean(board.authorName?.trim());
 
   return (
     <header
       style={{ borderColor: theme.borderColor }}
-      className="pb-6 sm:pb-8 mb-6 border-b"
+      className="pb-5 sm:pb-7 mb-5 border-b"
     >
-      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-5">
+      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
         <div className="flex-1 min-w-0">
-          {/* 杂志刊号标识 */}
-          <div className="flex flex-wrap items-center gap-2 text-[11px] font-mono-meta uppercase tracking-[0.18em]">
+          {/* 杂志刊号 + 圣诞初雪极简饰带 */}
+          <div className="flex flex-wrap items-center gap-2 text-[11px] font-mono-meta uppercase tracking-[0.16em]">
             <span
               style={{
                 backgroundColor: theme.accentSoft,
@@ -47,9 +51,13 @@ export function EditorialHeader({
               <Sparkles className="h-3 w-3" />
               VOL. {board.year}
             </span>
-            <span style={{ color: theme.mutedText }}>
-              PERSONAL ANNUAL SUPERLATIVES ARCHIVE
-            </span>
+            {seasonalTheme === 'christmas-snow' ? (
+              <SeasonalMastheadDecor theme={theme} />
+            ) : (
+              <span style={{ color: theme.mutedText }}>
+                PERSONAL ANNUAL SUPERLATIVES ARCHIVE
+              </span>
+            )}
           </div>
 
           {editingMeta ? (
@@ -73,7 +81,7 @@ export function EditorialHeader({
                   onChange={(e) =>
                     onUpdateMeta({ authorName: e.target.value || undefined })
                   }
-                  placeholder="署名（如你的昵称）"
+                  placeholder="你的署名（如 Saki）"
                   style={{
                     backgroundColor: theme.surfaceBg,
                     borderColor: theme.borderColor,
@@ -110,30 +118,49 @@ export function EditorialHeader({
             </div>
           ) : (
             <div className="mt-2.5 group">
-              <div className="flex items-start gap-2">
+              <div className="flex flex-wrap items-center gap-2">
                 <h1
                   onClick={() => setEditingMeta(true)}
-                  className="font-editorial text-2xl sm:text-4xl lg:text-[42px] font-bold tracking-tight leading-tight cursor-pointer hover:opacity-85"
+                  className="font-editorial text-2xl sm:text-4xl font-bold tracking-tight leading-tight cursor-pointer hover:opacity-85"
                 >
                   {board.boardTitle}
                 </h1>
-                <button
-                  type="button"
-                  onClick={() => setEditingMeta(true)}
-                  aria-label="编辑标题和署名"
-                  style={{ color: theme.mutedText }}
-                  className="mt-1 sm:mt-2 flex h-7 w-7 shrink-0 items-center justify-center rounded-full opacity-70 hover:opacity-100 hover:bg-black/5"
-                >
-                  <Pencil className="h-3.5 w-3.5" />
-                </button>
+                {/* 未填署名时给一个轻巧明显的刊头引导胶囊，填完后自动收起为精致小图标 */}
+                {!hasAuthor ? (
+                  <button
+                    type="button"
+                    onClick={() => setEditingMeta(true)}
+                    style={{
+                      backgroundColor: theme.accentSoft,
+                      color: theme.accentColor,
+                      borderColor: theme.borderColor,
+                    }}
+                    className="inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-semibold transition-transform active:scale-95"
+                  >
+                    <Pencil className="h-3 w-3" />
+                    填署名 · 改刊头
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => setEditingMeta(true)}
+                    aria-label="编辑标题和署名"
+                    title="点击修改刊头标题、署名和寄语"
+                    style={{ color: theme.mutedText }}
+                    className="inline-flex h-7 items-center gap-1 rounded-full px-2 text-[11px] opacity-75 hover:opacity-100 hover:bg-black/5"
+                  >
+                    <Pencil className="h-3 w-3" />
+                    <span className="hidden sm:inline">改刊头</span>
+                  </button>
+                )}
               </div>
               <p
                 onClick={() => setEditingMeta(true)}
                 style={{ color: theme.mutedText }}
-                className="mt-2 text-xs sm:text-sm leading-relaxed max-w-2xl cursor-pointer"
+                className="mt-1.5 text-xs sm:text-sm leading-relaxed max-w-2xl cursor-pointer"
               >
-                {board.bio || '点击编辑年度寄语与署名…'}
-                {board.authorName && (
+                {board.bio || '点击此处写下年度寄语与署名…'}
+                {hasAuthor && (
                   <span
                     style={{ color: theme.pageText }}
                     className="ml-2 font-medium opacity-90"
@@ -146,7 +173,7 @@ export function EditorialHeader({
           )}
         </div>
 
-        {/* 右侧策展进度胶囊 & 新手一键看示例 */}
+        {/* 右侧策展进度胶囊 & 空榜示例按钮 */}
         <div className="flex flex-wrap items-center gap-2.5 shrink-0">
           {filledCount === 0 && (
             <button

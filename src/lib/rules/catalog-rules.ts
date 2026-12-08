@@ -1,6 +1,7 @@
 import type {
   AnnualBoard,
   CardSize,
+  DeckCategory,
   EntitySchema,
   EntityType,
   ModifierPreset,
@@ -75,6 +76,25 @@ export const MOOD_CONFIGS: Record<
     accentClass: 'text-orange-700',
     badgeBg: 'bg-orange-100/80',
     badgeText: 'text-orange-900',
+  },
+};
+
+/* -------------------------------------------------------------------------- */
+/*                                  榜单分类                                   */
+/* -------------------------------------------------------------------------- */
+
+export const DECK_CATEGORY_LABELS: Record<DeckCategory, { label: string; desc: string }> = {
+  general: {
+    label: '综合与红黑榜',
+    desc: '一张看板装下全年，或爱恨成对地摊开来看。',
+  },
+  awards: {
+    label: '垂类颁奖专榜',
+    desc: '游戏 / 动漫 / 影视 / 音乐 / 阅读，像颁奖礼一样逐项提名。',
+  },
+  express: {
+    label: '速填与全能合集',
+    desc: '十分钟交卷的九宫格，以及一网打尽的文娱总榜。',
   },
 };
 
@@ -341,6 +361,132 @@ export const MODIFIER_PRESETS: ModifierPreset[] = [
     cnStampText: '封神',
     suggestedEntities: ['anime', 'movie_tv', 'game', 'book'],
   },
+  {
+    id: 'best',
+    label: '冠军',
+    displayLabel: '年度最佳',
+    mood: 'beloved',
+    stampText: 'BEST OF THE YEAR',
+    cnStampText: '年度最佳',
+    suggestedEntities: ['game', 'movie_tv', 'anime', 'book', 'song', 'artist', 'podcast'],
+  },
+  {
+    id: 'action',
+    label: '动作',
+    displayLabel: '最爽动作',
+    mood: 'beloved',
+    stampText: 'ACTION',
+    cnStampText: '动作拉满',
+    suggestedEntities: ['game', 'movie_tv', 'anime'],
+  },
+  {
+    id: 'story',
+    label: '剧情',
+    displayLabel: '最佳剧情',
+    mood: 'beloved',
+    stampText: 'STORYLINE',
+    cnStampText: '剧情封神',
+    suggestedEntities: ['game', 'movie_tv', 'anime', 'book', 'podcast'],
+  },
+  {
+    id: 'art',
+    label: '美术',
+    displayLabel: '最佳美术',
+    mood: 'beloved',
+    stampText: 'ART STYLE',
+    cnStampText: '美术封神',
+    suggestedEntities: ['game', 'anime', 'movie_tv'],
+  },
+  {
+    id: 'indie',
+    label: '独立',
+    displayLabel: '最佳独立',
+    mood: 'beloved',
+    stampText: 'INDIE',
+    cnStampText: '独立之光',
+    suggestedEntities: ['game', 'anime', 'movie_tv', 'artist'],
+  },
+  {
+    id: 'coop',
+    label: '联机',
+    displayLabel: '最佳联机',
+    mood: 'beloved',
+    stampText: 'CO-OP',
+    cnStampText: '开黑快乐',
+    suggestedEntities: ['game', 'podcast'],
+  },
+  {
+    id: 'snack',
+    label: '电子榨菜',
+    displayLabel: '最电子榨菜',
+    mood: 'beloved',
+    stampText: 'BACKGROUND NOISE',
+    cnStampText: '电子榨菜',
+    suggestedEntities: ['game', 'movie_tv', 'anime', 'podcast'],
+  },
+  {
+    id: 'dominance',
+    label: '霸权',
+    displayLabel: '最霸权',
+    mood: 'beloved',
+    stampText: 'DOMINANT',
+    cnStampText: '本季霸权',
+    suggestedEntities: ['anime', 'game', 'movie_tv'],
+  },
+  {
+    id: 'hype',
+    label: '燃',
+    displayLabel: '最燃',
+    mood: 'beloved',
+    stampText: 'HYPE',
+    cnStampText: '燃到爆',
+    suggestedEntities: ['anime', 'game', 'movie_tv', 'moment'],
+  },
+  {
+    id: 'god-episode',
+    label: '神回',
+    displayLabel: '最神回',
+    mood: 'beloved',
+    stampText: 'GOD TIER EP',
+    cnStampText: '神回',
+    suggestedEntities: ['anime', 'movie_tv'],
+  },
+  {
+    id: 'audiovisual',
+    label: '视听震撼',
+    displayLabel: '最视听震撼',
+    mood: 'beloved',
+    stampText: 'AUDIOVISUAL',
+    cnStampText: '视听封神',
+    suggestedEntities: ['movie_tv', 'anime', 'game', 'song'],
+  },
+  {
+    id: 'chill',
+    label: '解压',
+    displayLabel: '最解压',
+    mood: 'beloved',
+    stampText: 'CHILL',
+    cnStampText: '解压神器',
+    suggestedEntities: ['movie_tv', 'anime', 'game', 'podcast', 'food', 'place'],
+  },
+  {
+    id: 'binge-watch',
+    label: '下饭',
+    displayLabel: '最下饭',
+    mood: 'beloved',
+    stampText: 'BINGE-WATCH',
+    cnStampText: '下饭神剧',
+    suggestedEntities: ['movie_tv', 'anime', 'podcast'],
+  },
+  {
+    id: 'on-loop',
+    label: '单曲循环',
+    displayLabel: '最单曲循环',
+    mood: 'beloved',
+    stampText: 'LOOP KING',
+    cnStampText: '单曲循环',
+    suggestedEntities: ['song', 'artist'],
+  },
 
   // ── discovery 惊喜发现 ──
   {
@@ -396,6 +542,15 @@ export const MODIFIER_PRESETS: ModifierPreset[] = [
     stampText: 'PLOT TWIST',
     cnStampText: '入坑了',
     suggestedEntities: ['custom', 'moment', 'game', 'place'],
+  },
+  {
+    id: 'brainy',
+    label: '烧脑',
+    displayLabel: '最烧脑',
+    mood: 'discovery',
+    stampText: 'MIND BENDER',
+    cnStampText: '烧脑反转',
+    suggestedEntities: ['movie_tv', 'anime', 'book', 'game', 'podcast'],
   },
 
   // ── spicy 锐评吐槽 ──
@@ -536,6 +691,24 @@ export const MODIFIER_PRESETS: ModifierPreset[] = [
     cnStampText: '意难平',
     suggestedEntities: ['anime', 'movie_tv', 'book', 'person', 'moment'],
   },
+  {
+    id: 'tearjerker',
+    label: '催泪',
+    displayLabel: '最催泪',
+    mood: 'bittersweet',
+    stampText: 'UGLY CRY',
+    cnStampText: '哭到脱妆',
+    suggestedEntities: ['movie_tv', 'anime', 'book', 'song', 'moment'],
+  },
+  {
+    id: 'suffering',
+    label: '受苦',
+    displayLabel: '最受苦',
+    mood: 'bittersweet',
+    stampText: 'SUFFERING',
+    cnStampText: '破防受苦',
+    suggestedEntities: ['game', 'moment', 'anime'],
+  },
 
   // ── lifestyle 烟火生活 ──
   {
@@ -611,7 +784,11 @@ function findModifierPreset(input: string): ModifierPreset | undefined {
   const raw = (input ?? '').trim();
   const key = stripZui(raw);
   return MODIFIER_PRESETS.find(
-    (preset) => preset.id === raw || preset.label === key || stripZui(preset.displayLabel) === key,
+    (preset) =>
+      preset.id === raw ||
+      preset.label === key ||
+      preset.displayLabel === raw ||
+      stripZui(preset.displayLabel) === key,
   );
 }
 
@@ -624,19 +801,19 @@ type DeckCard = Omit<SuperlativeCard, 'id' | 'order' | 'title'>;
 const MOOD_KEYWORDS: Array<{ mood: MoodCategory; keywords: string[] }> = [
   {
     mood: 'spicy',
-    keywords: ['讨厌', '过誉', '踩雷', '避雷', '浪费', '失望', '无语', '抽象', '离谱', '烂', '翻车', '劝退', '灾难', '折磨', '生气', '后悔', '难吃', '难看'],
+    keywords: ['讨厌', '过誉', '踩雷', '避雷', '浪费', '失望', '无语', '抽象', '离谱', '烂', '翻车', '劝退', '灾难', '折磨', '生气', '后悔', '难吃', '难看', '高开低走'],
   },
   {
     mood: 'bittersweet',
-    keywords: ['难忘', '遗憾', '崩溃', 'emo', '社死', '尴尬', '怀念', '意难平', '破防', '心碎', '失落', '孤独', '眼泪', '告别', '想念'],
+    keywords: ['难忘', '遗憾', '崩溃', 'emo', '社死', '尴尬', '怀念', '意难平', '破防', '心碎', '失落', '孤独', '眼泪', '告别', '想念', '催泪', '受苦'],
   },
   {
     mood: 'discovery',
-    keywords: ['惊喜', '相见恨晚', '改变认知', '意外', '黑马', '宝藏', '冷门', '发现', '入坑', '新爱好', '刷新', '没想到'],
+    keywords: ['惊喜', '相见恨晚', '改变认知', '意外', '黑马', '宝藏', '冷门', '发现', '入坑', '新爱好', '刷新', '没想到', '烧脑', '反转'],
   },
   {
     mood: 'beloved',
-    keywords: ['喜欢', '爱', '治愈', '上头', '感动', '骄傲', '值得', '香', '神作', '本命', '循环', '温暖', '开心', '幸福', '封神', '白月光', '绝了', '棒'],
+    keywords: ['喜欢', '爱', '治愈', '上头', '感动', '骄傲', '值得', '香', '神作', '本命', '循环', '温暖', '开心', '幸福', '封神', '白月光', '绝了', '棒', '燃', '霸权', '神回', '解压', '下饭', '榨菜'],
   },
   {
     mood: 'lifestyle',
@@ -665,7 +842,10 @@ function deckCard(modifier: string, entityType: EntityType, extra: Partial<DeckC
 export const PRESET_DECKS: PresetDeck[] = [
   {
     id: 'classic-2026',
-    name: '年度全景',
+    order: 1,
+    category: 'general',
+    iconName: 'Sparkles',
+    name: '年度全景综合榜',
     tagline: '一张看板装下你的整个 2026：爱过的、去过的、后悔的，都算数。',
     badge: '默认推荐 · 12 张',
     cards: [
@@ -699,24 +879,10 @@ export const PRESET_DECKS: PresetDeck[] = [
     ],
   },
   {
-    id: 'acgn-culture',
-    name: '精神食粮 · 文娱榜',
-    tagline: '为这一年喂饱你的番、剧、书、游戏，办一场小型颁奖礼。',
-    badge: 'ACGN · 9 张',
-    cards: [
-      deckCard('喜欢', 'anime', { size: 'wide' }),
-      deckCard('喜欢', 'movie_tv'),
-      deckCard('喜欢', 'book'),
-      deckCard('喜欢', 'game'),
-      deckCard('喜欢', 'song'),
-      deckCard('喜欢', 'artist'),
-      deckCard('意难平', 'anime'),
-      deckCard('过誉', 'movie_tv'),
-      deckCard('黑马', 'anime', { customPromptTitle: '最黑马的作品' }),
-    ],
-  },
-  {
     id: 'red-black-list',
+    order: 2,
+    category: 'general',
+    iconName: 'Star',
     name: '人间真实 · 毒舌红黑榜',
     tagline: '五组红黑对照，爱恨都摆在台面上，不装。',
     badge: '红黑成对 · 10 张',
@@ -737,12 +903,210 @@ export const PRESET_DECKS: PresetDeck[] = [
     ],
   },
   {
+    id: 'game-awards',
+    order: 3,
+    category: 'awards',
+    iconName: 'Gamepad2',
+    name: '年度游戏大赏 · TGA 风',
+    tagline: '像 TGA 一样念出你的提名名单：年度最佳、最爽战斗、最杀时间。',
+    badge: 'TGA 风 · 10 张',
+    cards: [
+      deckCard('冠军', 'game', {
+        size: 'wide',
+        customPromptTitle: '年度最佳游戏',
+        stampText: 'GAME OF THE YEAR',
+      }),
+      deckCard('动作', 'game', { customPromptTitle: '最爽动作 / 战斗游戏' }),
+      deckCard('剧情', 'game', { customPromptTitle: '最佳叙事 / 剧情游戏' }),
+      deckCard('美术', 'game', { customPromptTitle: '最美美术 / 配乐游戏' }),
+      deckCard('独立', 'game', { customPromptTitle: '最宝藏独立游戏' }),
+      deckCard('黑马', 'game', { customPromptTitle: '最惊喜黑马游戏' }),
+      deckCard('电子榨菜', 'game', { customPromptTitle: '最杀时间电子榨菜' }),
+      deckCard('联机', 'game', { customPromptTitle: '最佳联机开黑游戏' }),
+      deckCard('过誉', 'game', {
+        mood: 'spicy',
+        customPromptTitle: '最过誉 / 高开低走游戏',
+        stampText: 'OVERHYPED',
+      }),
+      deckCard('受苦', 'moment', {
+        mood: 'bittersweet',
+        customPromptTitle: '最受苦 / 破防名场面',
+      }),
+    ],
+  },
+  {
+    id: 'anime-awards',
+    order: 4,
+    category: 'awards',
+    iconName: 'Tv',
+    name: '年度二次元 · 动漫专榜',
+    tagline: '霸权、神回、意难平，把这一年的追番情绪一次颁完。',
+    badge: '二次元 · 10 张',
+    cards: [
+      deckCard('霸权', 'anime', {
+        size: 'wide',
+        customPromptTitle: '年度霸权 / 最爱动画',
+        stampText: 'ANIME OF THE YEAR',
+      }),
+      deckCard('治愈', 'anime', { customPromptTitle: '最治愈番剧' }),
+      deckCard('燃', 'anime', { customPromptTitle: '最燃 / 打戏最炸动画' }),
+      deckCard('神回', 'anime', { customPromptTitle: '最佳剧情 / 神回动画' }),
+      deckCard('美术', 'anime', { customPromptTitle: '最美作画 / 配乐动画' }),
+      deckCard('意难平', 'anime', {
+        mood: 'bittersweet',
+        customPromptTitle: '最意难平动画',
+      }),
+      deckCard('相见恨晚', 'anime', {
+        mood: 'discovery',
+        customPromptTitle: '最相见恨晚补番',
+      }),
+      deckCard('黑马', 'anime', {
+        mood: 'discovery',
+        customPromptTitle: '最惊喜黑马番',
+      }),
+      deckCard('过誉', 'anime', {
+        mood: 'spicy',
+        customPromptTitle: '最过誉 / 高开低走番',
+      }),
+      deckCard('本命', 'person', {
+        mood: 'beloved',
+        customPromptTitle: '年度最爱二次元角色',
+      }),
+    ],
+  },
+  {
+    id: 'cinema-awards',
+    order: 5,
+    category: 'awards',
+    iconName: 'Film',
+    name: '年度光影 · 影视专榜',
+    tagline: '大银幕与小屏幕各归其位，从年度最佳一路评到最浪费时间。',
+    badge: '影视 · 10 张',
+    cards: [
+      deckCard('冠军', 'movie_tv', {
+        size: 'wide',
+        customPromptTitle: '年度最佳电影',
+        stampText: 'BEST PICTURE',
+      }),
+      deckCard('下饭', 'movie_tv', { customPromptTitle: '年度最佳剧集 / 下饭剧' }),
+      deckCard('催泪', 'movie_tv', {
+        mood: 'bittersweet',
+        customPromptTitle: '最催泪 / 破防影视',
+      }),
+      deckCard('烧脑', 'movie_tv', {
+        mood: 'discovery',
+        customPromptTitle: '最烧脑 / 反转神作',
+      }),
+      deckCard('视听震撼', 'movie_tv', {
+        mood: 'beloved',
+        customPromptTitle: '最震撼视听大银幕',
+      }),
+      deckCard('解压', 'movie_tv', { customPromptTitle: '最治愈解压影视' }),
+      deckCard('相见恨晚', 'movie_tv', {
+        mood: 'discovery',
+        customPromptTitle: '最相见恨晚经典补片',
+      }),
+      deckCard('过誉', 'movie_tv', {
+        mood: 'spicy',
+        customPromptTitle: '最过誉营销大片',
+      }),
+      deckCard('浪费时间', 'movie_tv', {
+        mood: 'spicy',
+        customPromptTitle: '最浪费时间烂片',
+      }),
+      deckCard('难忘', 'quote', {
+        mood: 'bittersweet',
+        customPromptTitle: '年度最难忘台词',
+      }),
+    ],
+  },
+  {
+    id: 'music-awards',
+    order: 6,
+    category: 'awards',
+    iconName: 'Music',
+    name: '年度耳机 · 音乐专榜',
+    tagline: '单曲循环、深夜 emo、通勤播客，耳机里的 2026 年度报告。',
+    badge: '音乐 · 9 张',
+    cards: [
+      deckCard('单曲循环', 'song', {
+        size: 'wide',
+        customPromptTitle: '年度单曲循环王',
+        stampText: 'MOST LOOPED',
+      }),
+      deckCard('喜欢', 'artist', { customPromptTitle: '年度最爱歌手 / 乐队' }),
+      deckCard('治愈', 'song', { customPromptTitle: '最治愈 / 睡前神曲' }),
+      deckCard('上头', 'song', { customPromptTitle: '最上头 / 提神神曲' }),
+      deckCard('emo', 'song', {
+        mood: 'bittersweet',
+        customPromptTitle: '深夜最 emo 的歌',
+      }),
+      deckCard('相见恨晚', 'artist', {
+        mood: 'discovery',
+        customPromptTitle: '最相见恨晚宝藏歌手',
+      }),
+      deckCard('宝藏', 'podcast', {
+        mood: 'lifestyle',
+        customPromptTitle: '最爱听的播客',
+      }),
+      deckCard('过誉', 'song', {
+        mood: 'spicy',
+        customPromptTitle: '最过誉网红神曲',
+      }),
+      deckCard('感动', 'quote', {
+        mood: 'bittersweet',
+        customPromptTitle: '年度最触动歌词',
+      }),
+    ],
+  },
+  {
+    id: 'reading-awards',
+    order: 7,
+    category: 'awards',
+    iconName: 'BookOpen',
+    name: '年度书房 · 阅读专榜',
+    tagline: '从改变认知到看不下去，书架上的每一本都算一次投票。',
+    badge: '阅读 · 8 张',
+    cards: [
+      deckCard('冠军', 'book', {
+        size: 'wide',
+        customPromptTitle: '年度最佳书籍',
+        stampText: 'BOOK OF THE YEAR',
+      }),
+      deckCard('改变认知', 'book', {
+        mood: 'discovery',
+        customPromptTitle: '最改变认知的书',
+      }),
+      deckCard('治愈', 'book', { customPromptTitle: '最治愈常翻的书' }),
+      deckCard('上头', 'book', { customPromptTitle: '最上头一口气读完的书' }),
+      deckCard('意难平', 'book', {
+        mood: 'bittersweet',
+        customPromptTitle: '最意难平 / 后劲最大的书',
+      }),
+      deckCard('过誉', 'book', {
+        mood: 'spicy',
+        customPromptTitle: '最过誉 / 看不下去的书',
+      }),
+      deckCard('喜欢', 'quote', {
+        mood: 'lifestyle',
+        customPromptTitle: '年度最喜欢的一句摘录',
+      }),
+      deckCard('喜欢', 'place', {
+        mood: 'lifestyle',
+        customPromptTitle: '最喜欢的阅读角落',
+      }),
+    ],
+  },
+  {
     id: 'quick-grid-9',
+    order: 8,
+    category: 'express',
+    iconName: 'Sparkles',
     name: '极简九宫格速填',
     tagline: '九张卡，刚好凑满一条朋友圈，十分钟交卷。',
     badge: '速填 · 9 张',
     cards: [
-      deckCard('喜欢', 'song'),
+      deckCard('喜欢', 'song', { size: 'wide' }),
       deckCard('喜欢', 'food'),
       deckCard('喜欢', 'place'),
       deckCard('惊喜', 'product', { customPromptTitle: '最惊喜的发现' }),
@@ -755,6 +1119,26 @@ export const PRESET_DECKS: PresetDeck[] = [
         size: 'wide',
         mood: 'lifestyle',
       }),
+    ],
+  },
+  {
+    id: 'acgn-culture',
+    order: 9,
+    category: 'express',
+    iconName: 'Headphones',
+    name: '全能文娱总榜',
+    tagline: '为这一年喂饱你的番、剧、书、游戏，办一场小型颁奖礼。',
+    badge: 'ACGN · 9 张',
+    cards: [
+      deckCard('喜欢', 'anime', { size: 'wide' }),
+      deckCard('喜欢', 'movie_tv'),
+      deckCard('喜欢', 'book'),
+      deckCard('喜欢', 'game'),
+      deckCard('喜欢', 'song'),
+      deckCard('喜欢', 'artist'),
+      deckCard('意难平', 'anime'),
+      deckCard('过誉', 'movie_tv'),
+      deckCard('黑马', 'anime', { customPromptTitle: '最黑马的作品' }),
     ],
   },
 ];
@@ -839,6 +1223,13 @@ export function createCardFromRule(params: {
   };
 }
 
+/** 按 `order` 升序返回精选榜单副本，保证 UI 展示顺序与数据契约一致。 */
+export function getOrderedPresetDecks(): PresetDeck[] {
+  return [...PRESET_DECKS]
+    .sort((a, b) => a.order - b.order)
+    .map((deck) => ({ ...deck, cards: [...deck.cards] }));
+}
+
 /** 从预设套组初始化一张完整看板；默认暖纸杂志主题。 */
 export function createBoardFromDeck(deckId: string, year: number = new Date().getFullYear()): AnnualBoard {
   const deck = PRESET_DECKS.find((item) => item.id === deckId);
@@ -856,6 +1247,7 @@ export function createBoardFromDeck(deckId: string, year: number = new Date().ge
   return {
     id: safeRandomId(),
     year,
+    deckId: deck.id,
     boardTitle: `${year} · ${deck.name}`,
     theme: 'editorial-paper',
     cards,
