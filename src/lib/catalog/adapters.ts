@@ -55,16 +55,34 @@ const catalogCache = new Map<string, CacheEntry>();
 /*                                  基础工具                                   */
 /* -------------------------------------------------------------------------- */
 
+type WorkersFetchInit = RequestInit & {
+  cf?: {
+    cacheTtl?: number;
+    cacheEverything?: boolean;
+  };
+};
+
 /** 带超时的 JSON 请求；任何非 2xx 都会抛错，由上层统一降级。 */
 async function fetchJson<T>(
   url: string,
   init: RequestInit = {},
   timeoutMs: number = DEFAULT_TIMEOUT_MS,
 ): Promise<T> {
-  const response = await fetch(url, {
+  const isGet = !init.method || init.method.toUpperCase() === 'GET';
+  const fetchInit: WorkersFetchInit = {
     ...init,
     signal: AbortSignal.timeout(timeoutMs),
-  });
+    ...(isGet
+      ? {
+          cf: {
+            cacheTtl: 1800,
+            cacheEverything: true,
+          },
+        }
+      : {}),
+  };
+
+  const response = await fetch(url, fetchInit);
 
   if (!response.ok) {
     throw new Error(`HTTP ${response.status}`);
@@ -739,11 +757,25 @@ interface OpenLibraryResponse {
 }
 
 export async function searchOpenLibrary(query: string): Promise<CatalogSearchItem[]> {
-  const payload = await fetchJson<OpenLibraryResponse>(
-    `https://openlibrary.org/search.json?q=${encodeURIComponent(query)}&limit=8`,
-    {},
-    OPEN_LIBRARY_TIMEOUT_MS,
-  );
+  let payload: OpenLibraryResponse;
+  try {
+    payload = await fetchJson<OpenLibraryResponse>(
+      `https://openlibrary.org/search.json?q=${encodeURIComponent(query)}&limit=8&fields=key,title,author_name,first_publish_year,cover_i`,
+      {
+        headers: {
+          'User-Agent': USER_AGENT,
+          Accept: 'application/json',
+        },
+      },
+      OPEN_LIBRARY_TIMEOUT_MS,
+    );
+  } catch (error) {
+    // Open Library 对少于 3 个字符的书名（如「三体」「活着」）会返回 HTTP 422，属于正常无结果而非故障
+    if (error instanceof Error && error.message === 'HTTP 422') {
+      return [];
+    }
+    throw error;
+  }
   const docs = Array.isArray(payload.docs) ? payload.docs : [];
 
   return docs.flatMap<CatalogSearchItem>((doc) => {

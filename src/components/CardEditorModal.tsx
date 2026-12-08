@@ -35,6 +35,11 @@ import {
   compressUploadedImage,
 } from '@/lib/storage/image-utils';
 import { extractDirectImageUrl } from '@/lib/catalog/proxy-security';
+import {
+  mergeClientCatalogItems,
+  searchItunesDirectInBrowser,
+  supportsBrowserItunesFallback,
+} from '@/lib/catalog/client-itunes';
 import { useBackdropClose } from '@/lib/ui/use-backdrop-close';
 import { EntityIcon } from './EntityIcon';
 
@@ -173,24 +178,80 @@ export function CardEditorModal({
       setSearchLoading(true);
       setSearchWarning(null);
       try {
-        const res = await fetch(
-          `/api/catalog/search?type=${encodeURIComponent(cardEntityType)}&q=${encodeURIComponent(q)}`,
-          { signal: controller.signal },
-        );
-        if (!res.ok) {
-          throw new Error(`HTTP ${res.status}`);
+        let serverItems: CatalogSearchItem[] = [];
+        let serverWarning: string | undefined;
+        let serverFailed = false;
+
+        try {
+          const res = await fetch(
+            `/api/catalog/search?type=${encodeURIComponent(cardEntityType)}&q=${encodeURIComponent(q)}`,
+            { signal: controller.signal },
+          );
+          if (!res.ok) {
+            throw new Error(`HTTP ${res.status}`);
+          }
+          const data = (await res.json()) as CatalogSearchResponse;
+          serverItems = data.items ?? [];
+          serverWarning = data.warning;
+        } catch (err) {
+          if ((err as Error).name === 'AbortError' || reqId !== reqCounterRef.current) {
+            return;
+          }
+          serverFailed = true;
         }
-        const data = (await res.json()) as CatalogSearchResponse;
+
         if (reqId !== reqCounterRef.current) return;
-        setSearchResults(data.items ?? []);
-        setSearchWarning(data.warning ?? null);
-        setHasSearched(true);
-      } catch (err) {
-        if ((err as Error).name === 'AbortError' || reqId !== reqCounterRef.current) {
-          return;
+
+        let finalItems = serverItems;
+        let finalWarning = serverWarning;
+
+        // 歌曲 / 歌手 / 播客：若云端节点遇 Apple iTunes 429 限流或结果偏少，自动由用户浏览器直连 iTunes 补齐
+        const needsBrowserItunes =
+          supportsBrowserItunesFallback(cardEntityType) &&
+          (serverFailed ||
+            Boolean(serverWarning && /itunes|429/i.test(serverWarning)) ||
+            serverItems.length < 4);
+
+        if (needsBrowserItunes) {
+          try {
+            const browserItems = await searchItunesDirectInBrowser(
+              cardEntityType,
+              q,
+              controller.signal,
+            );
+            if (reqId !== reqCounterRef.current) return;
+            if (browserItems.length > 0) {
+              finalItems =
+                cardEntityType === 'artist'
+                  ? mergeClientCatalogItems(serverItems, browserItems)
+                  : mergeClientCatalogItems(browserItems, serverItems);
+              // 浏览器直连成功后，清理掉服务端 iTunes 429 的误导提示
+              const cleanedWarnings = (serverWarning ?? '')
+                .split('；')
+                .map((s) => s.trim())
+                .filter((s) => s && !/itunes/i.test(s) && !s.includes('没有找到相关结果'));
+              finalWarning = cleanedWarnings.length > 0 ? cleanedWarnings.join('；') : undefined;
+              serverFailed = false;
+            }
+          } catch (browserErr) {
+            if (
+              (browserErr as Error).name === 'AbortError' ||
+              reqId !== reqCounterRef.current
+            ) {
+              return;
+            }
+          }
         }
-        setSearchWarning('网络波动或媒体库暂时繁忙，可直接手动填写或上传图片');
-        setSearchResults([]);
+
+        if (reqId !== reqCounterRef.current) return;
+
+        if (serverFailed && finalItems.length === 0) {
+          setSearchWarning('网络波动或媒体库暂时繁忙，可直接手动填写或上传图片');
+          setSearchResults([]);
+        } else {
+          setSearchResults(finalItems);
+          setSearchWarning(finalWarning ?? null);
+        }
         setHasSearched(true);
       } finally {
         if (reqId === reqCounterRef.current) {

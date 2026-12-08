@@ -150,7 +150,7 @@ export const useBoardStore = create<BoardState>((set, get) => ({
   isHydrated: false,
   needsOnboarding: false,
   guideDismissed: false,
-  seasonalTheme: 'christmas-snow',
+  seasonalTheme: 'none',
   storageStatus: 'ok',
   toastMessage: null,
   canUndo: false,
@@ -217,7 +217,7 @@ export const useBoardStore = create<BoardState>((set, get) => ({
       }
 
       const seasonalTheme: SeasonalThemeId =
-        seasonalMeta === 'none' ? 'none' : 'christmas-snow';
+        seasonalMeta === 'christmas-snow' ? 'christmas-snow' : 'none';
 
       const yearsSet = new Set<number>([DEFAULT_YEAR, DEFAULT_YEAR - 1, targetYear, ...savedYears]);
       set({
@@ -241,7 +241,7 @@ export const useBoardStore = create<BoardState>((set, get) => ({
         localImages: {},
         needsOnboarding: true,
         guideDismissed: false,
-        seasonalTheme: 'christmas-snow',
+        seasonalTheme: 'none',
         storageStatus: 'degraded',
         isHydrated: true,
       });

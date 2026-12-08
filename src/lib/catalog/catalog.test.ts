@@ -499,6 +499,20 @@ describe('searchCatalog', () => {
     expect(response.warning).toContain('请求超时');
   });
 
+  test('book：Open Library 返回 422（短词限制）时静默跳过不报故障 warning', async () => {
+    installMock((url, init) => {
+      if (url.hostname === 'openlibrary.org') {
+        return new Response('{"detail":"Query too short"}', { status: 422 });
+      }
+      return defaultFixtures(url, init);
+    });
+
+    const response = await searchCatalog('book', '三体');
+    expect(response.items).toHaveLength(1);
+    expect(response.items[0]?.provider).toBe('bangumi');
+    expect(response.warning).toBeUndefined();
+  });
+
   test('单源 500 时优雅降级，不抛错', async () => {
     installMock((url, init) => {
       if (url.hostname === 'api.bgm.tv') {
