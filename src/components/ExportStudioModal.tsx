@@ -25,7 +25,7 @@ import {
   type MasonryInputItem,
 } from '@/lib/layout/bento-masonry';
 import { SuperlativeCardView } from './SuperlativeCardView';
-import { SeasonalMastheadDecor } from './SeasonalMastheadDecor';
+import { SiteQrCode } from './SiteQrCode';
 import {
   ChristmasTreeGiftsScene,
   PosterWinterSnowOverlay,
@@ -686,7 +686,7 @@ export function ExportStudioModal({
                 />
               </label>
               <label className="flex min-h-[40px] lg:min-h-0 items-center justify-between gap-3 rounded-xl px-1 py-1 text-sm lg:text-xs cursor-pointer">
-                <span>显示底部刊号与日期水印</span>
+                <span>显示底部年份特刊与网站二维码</span>
                 <input
                   type="checkbox"
                   checked={showFooterSignature}
@@ -849,9 +849,6 @@ export function ExportStudioModal({
                           />
                           <span>ANNUAL SUPERLATIVES · VOL. {board.year}</span>
                         </span>
-                        {includeSeasonalDecor && (
-                          <SeasonalMastheadDecor theme={posterTheme} compact />
-                        )}
                       </div>
                       <h1 className="font-editorial mt-2 text-3xl sm:text-4xl font-bold tracking-tight">
                         {board.boardTitle}
@@ -934,16 +931,38 @@ export function ExportStudioModal({
                         borderColor: posterTheme.borderColor,
                         color: posterTheme.mutedText,
                       }}
-                      className="relative z-10 mt-5 pt-4 border-t flex items-center justify-between font-mono-meta text-[11px]"
+                      className="relative z-10 mt-5 pt-4 border-t flex items-center justify-between gap-4"
                     >
-                      <span>
-                        {includeSeasonalDecor
-                          ? '❄ MOST · 年度之最圣诞初雪特刊'
-                          : 'MOST · 年度之最个人特刊'}
-                      </span>
-                      <span>
-                        {board.year} EDITION · {cardsToRender.length} ENTRIES
-                      </span>
+                      <div className="min-w-0 space-y-1">
+                        <div
+                          style={{ color: posterTheme.pageText }}
+                          className="font-editorial text-sm font-bold tracking-tight"
+                        >
+                          MOST · {board.year} 年度特刊
+                        </div>
+                        <div className="font-mono-meta text-[11px] opacity-85">
+                          {board.year} EDITION · {cardsToRender.length} ENTRIES
+                        </div>
+                      </div>
+
+                      {/* 右侧引导扫码区：真实可扫二维码 + 简洁指引小字 */}
+                      <div className="flex items-center gap-3 shrink-0">
+                        <div className="text-right leading-snug">
+                          <div
+                            style={{ color: posterTheme.pageText }}
+                            className="text-xs font-semibold"
+                          >
+                            扫码制作你的年度之最
+                          </div>
+                          <div className="font-mono-meta text-[10px] opacity-80 mt-0.5">
+                            most-of-year.cc
+                          </div>
+                        </div>
+                        <SiteQrCode
+                          size={layout === 'single' ? 48 : 54}
+                          fgColor="#2A2018"
+                        />
+                      </div>
                     </footer>
                   )}
                 </div>

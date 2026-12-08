@@ -883,7 +883,7 @@ export const PRESET_DECKS: PresetDeck[] = [
     order: 2,
     category: 'general',
     iconName: 'Star',
-    name: '我的年度红黑榜',
+    name: '我的年度红黑清单',
     tagline: '五组红黑对照：喜欢与讨厌、神作与过誉、超值与踩雷一页写清。',
     badge: '红黑对照 · 10 张',
     cards: [
@@ -907,9 +907,9 @@ export const PRESET_DECKS: PresetDeck[] = [
     order: 3,
     category: 'awards',
     iconName: 'Gamepad2',
-    name: '我的 TGA · 游戏榜',
-    tagline: '个人版年度游戏榜：年度最佳、动作、剧情、美术、独立黑马与最踩雷。',
-    badge: '游戏专榜 · 10 张',
+    name: '我的年度游戏',
+    tagline: '个人版 TGA：年度最佳、动作、剧情、美术、独立黑马与最踩雷。',
+    badge: '游戏 · 10 张',
     cards: [
       deckCard('冠军', 'game', {
         size: 'wide',
@@ -939,9 +939,9 @@ export const PRESET_DECKS: PresetDeck[] = [
     order: 4,
     category: 'awards',
     iconName: 'Tv',
-    name: '我的年度动漫榜',
+    name: '我的年度动漫',
     tagline: '今年追过的番剧：年度最爱、最治愈、最燃打戏、神回、意难平与本命角色。',
-    badge: '动漫专榜 · 10 张',
+    badge: '动漫 · 10 张',
     cards: [
       deckCard('霸权', 'anime', {
         size: 'wide',
@@ -979,9 +979,9 @@ export const PRESET_DECKS: PresetDeck[] = [
     order: 5,
     category: 'awards',
     iconName: 'Film',
-    name: '我的年度影视榜',
+    name: '我的年度影视',
     tagline: '今年看过的电影和剧：最难忘、最下饭、最催泪、最烧脑与最烂片。',
-    badge: '影视专榜 · 10 张',
+    badge: '影视 · 10 张',
     cards: [
       deckCard('冠军', 'movie_tv', {
         size: 'wide',
@@ -1025,9 +1025,9 @@ export const PRESET_DECKS: PresetDeck[] = [
     order: 6,
     category: 'awards',
     iconName: 'Music',
-    name: '我的年度音乐榜',
+    name: '我的年度音乐',
     tagline: '今年听得最多的歌：单曲循环、最爱歌手、通勤神曲、深夜 emo 与播客。',
-    badge: '音乐专榜 · 9 张',
+    badge: '音乐 · 9 张',
     cards: [
       deckCard('单曲循环', 'song', {
         size: 'wide',
@@ -1066,7 +1066,7 @@ export const PRESET_DECKS: PresetDeck[] = [
     iconName: 'BookOpen',
     name: '我的年度书单',
     tagline: '今年读完的书：最舍不得读完、刷新认知、一口气读完、最过誉与书摘。',
-    badge: '阅读专榜 · 8 张',
+    badge: '阅读 · 8 张',
     cards: [
       deckCard('冠军', 'book', {
         size: 'wide',
@@ -1102,7 +1102,7 @@ export const PRESET_DECKS: PresetDeck[] = [
     order: 8,
     category: 'express',
     iconName: 'Sparkles',
-    name: '年度九宫格',
+    name: '我的年度九宫格',
     tagline: '挑九个年度之最，几分钟就能填完生成朋友圈九宫格海报。',
     badge: '3 分钟速填 · 9 张',
     cards: [
@@ -1126,8 +1126,8 @@ export const PRESET_DECKS: PresetDeck[] = [
     order: 9,
     category: 'express',
     iconName: 'Headphones',
-    name: '年度书影音游榜',
-    tagline: '把今年看过的动漫、电影、书、玩过的游戏和听过的歌放进同一张榜。',
+    name: '我的年度书影音游',
+    tagline: '把今年看过的动漫、电影、书、玩过的游戏和听过的歌放进同一张清单。',
     badge: '文娱合集 · 9 张',
     cards: [
       deckCard('喜欢', 'anime', { size: 'wide' }),

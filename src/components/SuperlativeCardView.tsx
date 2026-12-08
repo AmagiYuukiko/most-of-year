@@ -315,28 +315,37 @@ export const SuperlativeCardView = memo(function SuperlativeCardView({
         </div>
       ) : isQuote && !hasMedia ? (
         <div className="py-1.5 sm:py-2.5">
-          <div
-            style={{ color: moodTone.dot }}
-            className="font-editorial text-3xl sm:text-4xl leading-none opacity-45 select-none -mb-2"
-          >
-            “
-          </div>
-          <p
-            className={[
-              'font-editorial font-bold leading-snug tracking-tight break-words',
-              spotlight
-                ? 'text-3xl sm:text-4xl'
-                : isCompactNarrow
-                  ? 'text-base'
-                  : 'text-xl sm:text-2xl',
-            ].join(' ')}
-          >
-            {card.title}
-          </p>
+          {(() => {
+            const cleanQuote = card.title
+              .trim()
+              .replace(/^[「『“"']+/, '')
+              .replace(/[」』”"']+$/, '')
+              .trim();
+            return (
+              <p
+                className={[
+                  'font-editorial font-bold leading-snug tracking-tight break-words -indent-[0.42em] pl-[0.42em]',
+                  spotlight
+                    ? 'text-3xl sm:text-4xl'
+                    : isCompactNarrow
+                      ? 'text-base'
+                      : 'text-xl sm:text-2xl',
+                ].join(' ')}
+              >
+                <span style={{ color: moodTone.dot }} className="font-normal opacity-80">
+                  「
+                </span>
+                <span>{cleanQuote || card.title}</span>
+                <span style={{ color: moodTone.dot }} className="font-normal opacity-80">
+                  」
+                </span>
+              </p>
+            );
+          })()}
           {card.subtitle && (
             <p
               style={{ color: theme.mutedText }}
-              className="mt-1.5 text-xs sm:text-sm font-medium"
+              className="mt-2 text-xs sm:text-sm font-medium"
             >
               —— {card.subtitle}
             </p>
@@ -347,7 +356,7 @@ export const SuperlativeCardView = memo(function SuperlativeCardView({
                 color: theme.mutedText,
                 borderColor: theme.borderColor,
               }}
-              className="mt-2.5 border-t pt-2 text-xs sm:text-sm leading-relaxed whitespace-pre-line break-words"
+              className="mt-2.5 border-t pt-2.5 text-xs sm:text-sm leading-relaxed whitespace-pre-line break-words"
             >
               {card.comment}
             </p>

@@ -292,7 +292,6 @@ export function YearMostApp() {
           <EditorialHeader
             board={board}
             theme={theme}
-            seasonalTheme={seasonalTheme}
             filledCount={filledCount}
             totalCount={board.cards.length}
             onUpdateMeta={updateBoardMeta}

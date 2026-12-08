@@ -2,14 +2,12 @@
 
 import { useState } from 'react';
 import { Pencil, Sparkles, Wand2 } from 'lucide-react';
-import type { AnnualBoard, SeasonalThemeId } from '@/types/superlative';
+import type { AnnualBoard } from '@/types/superlative';
 import type { ThemeVisualSpec } from '@/lib/themes';
-import { SeasonalMastheadDecor } from './SeasonalMastheadDecor';
 
 interface EditorialHeaderProps {
   board: AnnualBoard;
   theme: ThemeVisualSpec;
-  seasonalTheme: SeasonalThemeId;
   filledCount: number;
   totalCount: number;
   onUpdateMeta: (
@@ -21,7 +19,6 @@ interface EditorialHeaderProps {
 export function EditorialHeader({
   board,
   theme,
-  seasonalTheme,
   filledCount,
   totalCount,
   onUpdateMeta,
@@ -39,7 +36,7 @@ export function EditorialHeader({
     >
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
         <div className="flex-1 min-w-0">
-          {/* 杂志刊号 + 圣诞初雪极简饰带 */}
+          {/* 杂志刊号 */}
           <div className="flex flex-wrap items-center gap-2 text-[11px] font-mono-meta uppercase tracking-[0.16em]">
             <span
               style={{
@@ -51,13 +48,9 @@ export function EditorialHeader({
               <Sparkles className="h-3 w-3" />
               VOL. {board.year}
             </span>
-            {seasonalTheme === 'christmas-snow' ? (
-              <SeasonalMastheadDecor theme={theme} />
-            ) : (
-              <span style={{ color: theme.mutedText }}>
-                PERSONAL ANNUAL SUPERLATIVES ARCHIVE
-              </span>
-            )}
+            <span style={{ color: theme.mutedText }}>
+              PERSONAL ANNUAL SUPERLATIVES ARCHIVE
+            </span>
           </div>
 
           {editingMeta ? (

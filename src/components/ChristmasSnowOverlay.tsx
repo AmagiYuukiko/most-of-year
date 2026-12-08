@@ -69,10 +69,11 @@ export function ChristmasSnowOverlay({
         x: Math.random() * width,
         y: Math.random() * height,
         r: kind === 'crystal' ? 2.6 + rand * 2.4 : kind === 'gold' ? 1.4 + rand * 1.4 : 2 + rand * 3.2,
-        vy: 0.35 + rand * 0.72,
-        vx: -0.18 + Math.random() * 0.36,
+        // 舒缓优雅的冬日慢飘速度（并按帧间隔归一化，120Hz 高刷屏也不会变快）
+        vy: 0.14 + rand * 0.24,
+        vx: -0.08 + Math.random() * 0.16,
         swayPhase: Math.random() * Math.PI * 2,
-        swayAmp: 0.25 + Math.random() * 0.45,
+        swayAmp: 0.12 + Math.random() * 0.22,
         alpha: 0.45 + Math.random() * 0.45,
         kind,
       };
@@ -94,14 +95,14 @@ export function ChristmasSnowOverlay({
       ctx.restore();
     };
 
-    const drawFrame = (advance: boolean) => {
+    const drawFrame = (advance: boolean, dt = 1) => {
       ctx.clearRect(0, 0, width, height);
 
       for (const f of flakes) {
         if (advance) {
-          f.swayPhase += 0.012;
-          f.y += f.vy;
-          f.x += f.vx + Math.sin(f.swayPhase) * f.swayAmp;
+          f.swayPhase += 0.006 * dt;
+          f.y += f.vy * dt;
+          f.x += (f.vx + Math.sin(f.swayPhase) * f.swayAmp) * dt;
 
           if (f.y > height + 12) {
             f.y = -12;
@@ -155,11 +156,14 @@ export function ChristmasSnowOverlay({
 
     let rafId = 0;
     let running = true;
+    let lastTime = performance.now();
 
-    const loop = () => {
+    const loop = (now: number) => {
       if (!running) return;
+      const dt = Math.min(Math.max((now - lastTime) / 16.667, 0.2), 2.5);
+      lastTime = now;
       if (document.visibilityState === 'visible') {
-        drawFrame(true);
+        drawFrame(true, dt);
       }
       rafId = requestAnimationFrame(loop);
     };

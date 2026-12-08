@@ -18,7 +18,6 @@ import {
 } from '@/lib/rules/catalog-rules';
 import type { ThemeVisualSpec } from '@/lib/themes';
 import { EntityIcon } from './EntityIcon';
-import { SeasonalMastheadDecor } from './SeasonalMastheadDecor';
 import {
   CardSnowCap,
   ChristmasTreeGiftsScene,
@@ -198,9 +197,6 @@ export function OnboardingGate({
                 <Sparkles className="h-3 w-3" />
                 VOL. {year}
               </span>
-              {seasonalTheme === 'christmas-snow' && (
-                <SeasonalMastheadDecor theme={theme} compact />
-              )}
             </div>
             <span
               style={{ color: theme.mutedText }}
